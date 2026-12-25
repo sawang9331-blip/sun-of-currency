@@ -16,6 +16,9 @@
   <!-- โหลด jsQR สำหรับอ่าน QR Code จากรูปสลิปในเครื่อง -->
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 
+  <!-- โหลด Google Identity Services สำหรับ OAuth ฝั่งเบราว์เซอร์ -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
   <style>
     :root {
       --emerald-deep: #071913;
@@ -54,7 +57,6 @@
     .font-cinzel { font-family: 'Cinzel', serif; }
     .font-mono-num { font-family: 'JetBrains Mono', monospace; }
 
-    /* ลายเกรนหนังเบาๆ แบบไม่ต้องใช้รูปภายนอก */
     .leather-texture {
       background-image:
         radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
@@ -65,7 +67,6 @@
       background-position: 0 0, 6px 6px, 0 0, 0 0;
     }
 
-    /* แสงฟอยล์ 7 สีวิบๆ แบบบาง เฉพาะร่องสลักและสันปก */
     @keyframes foilSheen {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
@@ -75,14 +76,8 @@
     .rainbow-foil-edge {
       background: linear-gradient(
         120deg,
-        #d4af37 0%,
-        #e6c86e 16%,
-        #f59e0b 30%,
-        #67e8f9 44%,
-        #c4b5fd 58%,
-        #f9a8d4 72%,
-        #fde68a 86%,
-        #d4af37 100%
+        #d4af37 0%, #e6c86e 16%, #f59e0b 30%, #67e8f9 44%,
+        #c4b5fd 58%, #f9a8d4 72%, #fde68a 86%, #d4af37 100%
       );
       background-size: 320% 320%;
       animation: foilSheen 9s ease-in-out infinite;
@@ -100,9 +95,7 @@
       animation: foilSheen 10s linear infinite;
     }
 
-    /* ============================
-       ระบบ E-Book 3 หน้า (ปัดซ้าย-ขวา)
-    ============================ */
+    /* ระบบ E-Book 3 หน้า */
     .ebook-track {
       display: flex;
       width: 300vw;
@@ -128,7 +121,6 @@
       padding: 12px 14px 64px;
     }
 
-    /* หน้า 1 จัดกึ่งกลางแนวตั้งให้เห็นปกเต็มตา */
     .ebook-page.cover-page {
       justify-content: center;
       padding: 16px 16px 56px;
@@ -150,9 +142,11 @@
       overflow: hidden;
       user-select: none;
       touch-action: pan-y;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    /* สันปกด้านซ้ายพร้อมร่องแสง 7 สีบางๆ */
     .book-spine {
       position: absolute;
       left: 0;
@@ -173,7 +167,6 @@
       opacity: 0.72;
     }
 
-    /* กรอบแผงด้านใน (เขียวหม่นลึก ขอบทองบาง) */
     .grimoire-panel {
       background: rgba(11, 31, 25, 0.94);
       border: 1px solid rgba(212, 175, 55, 0.36);
@@ -227,7 +220,6 @@
       border-color: var(--gold-light);
     }
 
-    /* วงแหวนโยนสลิป */
     .slip-dropzone {
       border: 1.5px dashed rgba(212, 175, 55, 0.55);
       background: radial-gradient(circle at center, rgba(22, 74, 58, 0.48) 0%, rgba(7, 22, 17, 0.85) 76%);
@@ -242,7 +234,6 @@
       background: radial-gradient(circle at center, rgba(212, 175, 55, 0.14) 0%, rgba(7, 22, 17, 0.92) 76%);
     }
 
-    /* หมุนวงเวทบนหน้าปกช้าๆ */
     @keyframes spinSlow {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
@@ -250,7 +241,6 @@
     .spin-slow { animation: spinSlow 46s linear infinite; transform-origin: center; }
     .spin-reverse { animation: spinSlow 62s linear infinite reverse; transform-origin: center; }
 
-    /* ตัวบอกตำแหน่งหน้าแบบบางๆ ด้านล่าง (1 · 2 · 3) */
     .page-dots {
       position: fixed;
       bottom: 14px;
@@ -288,7 +278,24 @@
       font-weight: 700;
       box-shadow: 0 0 10px rgba(212, 175, 55, 0.45);
     }
-        <!-- กรอบฟิลิกรี SVG รอบปก (ลายเถาไม้สมมาตรสีทองโบราณแบบฝังในไฟล์ 100%) -->
+  </style>
+</head>
+<body>
+  <!-- พื้นที่แจ้งเตือน Toast -->
+  <div id="toastArea" class="fixed top-3 left-1/2 -translate-x-1/2 z-[80] flex flex-col gap-2 w-[92vw] max-w-md pointer-events-none"></div>
+
+  <!-- รางเลื่อน E-Book 3 หน้า -->
+  <div id="ebookTrack" class="ebook-track">
+    <!-- =====================================
+         หน้า 1: หน้าปกกริมัวร์
+    ====================================== -->
+    <section class="ebook-page cover-page" data-page="0">
+      <div class="book-cover-card leather-texture">
+        <div class="book-spine">
+          <div class="spine-foil-line rainbow-foil-edge"></div>
+        </div>
+
+        <!-- กรอบฟิลิกรี SVG รอบปก -->
         <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 560" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -306,31 +313,25 @@
               <stop offset="100%" stop-color="#e6c86e" stop-opacity="0.85" />
             </linearGradient>
           </defs>
-          <!-- กรอบหลัก 3 ชั้น -->
           <rect x="28" y="18" width="354" height="524" rx="9" fill="none" stroke="url(#goldFoil)" stroke-width="2.4" />
           <rect x="36" y="26" width="338" height="508" rx="6" fill="none" stroke="url(#iridescentTrim)" stroke-width="1" opacity="0.7" />
           <rect x="44" y="34" width="322" height="492" rx="4" fill="none" stroke="url(#goldFoil)" stroke-width="0.9" stroke-dasharray="5 3" opacity="0.85" />
 
-          <!-- ลายเถาไม้และฟิลิกรีสมมาตรมุมบนซ้าย -->
           <g fill="none" stroke="url(#goldFoil)" stroke-linecap="round">
             <path d="M36 112 C36 62, 54 34, 112 34 M48 88 C58 58, 76 48, 102 48 M54 68 C70 68, 76 58, 76 44" stroke-width="1.8" />
             <path d="M48 106 C58 98, 66 86, 62 74 C52 76, 46 84, 48 94" stroke-width="1.2" />
             <circle cx="62" cy="58" r="2.2" fill="#e6c86e" />
-            <!-- มุมบนขวา -->
             <path d="M374 112 C374 62, 356 34, 298 34 M362 88 C352 58, 334 48, 308 48 M356 68 C340 68, 334 58, 334 44" stroke-width="1.8" />
             <path d="M362 106 C352 98, 344 86, 348 74 C358 76, 364 84, 362 94" stroke-width="1.2" />
             <circle cx="348" cy="58" r="2.2" fill="#e6c86e" />
-            <!-- มุมล่างซ้าย -->
             <path d="M36 448 C36 498, 54 526, 112 526 M48 472 C58 502, 76 512, 102 512 M54 492 C70 492, 76 502, 76 516" stroke-width="1.8" />
             <path d="M48 454 C58 462, 66 474, 62 486 C52 484, 46 476, 48 466" stroke-width="1.2" />
             <circle cx="62" cy="502" r="2.2" fill="#e6c86e" />
-            <!-- มุมล่างขวา -->
             <path d="M374 448 C374 498, 356 526, 298 526 M362 472 C352 502, 334 512, 308 512 M356 492 C340 492, 334 502, 334 516" stroke-width="1.8" />
             <path d="M362 454 C352 462, 344 474, 348 486 C358 484, 364 476, 362 466" stroke-width="1.2" />
             <circle cx="348" cy="502" r="2.2" fill="#e6c86e" />
           </g>
 
-          <!-- ลวดลายข้าวหลามตัดประดับขอบซ้าย-ขวา -->
           <g fill="url(#goldFoil)" opacity="0.85">
             <polygon points="36,280 42,272 48,280 42,288" />
             <polygon points="362,280 368,272 374,280 368,288" />
@@ -339,18 +340,15 @@
           </g>
         </svg>
 
-        <!-- เส้นขอบแสง 7 สีบางเฉียบด้านใน -->
         <div class="absolute inset-[14px] left-[34px] rounded pointer-events-none opacity-40 p-[1px] rainbow-foil-edge">
           <div class="w-full h-full rounded bg-transparent"></div>
         </div>
 
-        <!-- ส่วนหัวหน้าปก -->
-        <div class="relative z-10 text-center pl-4 pt-2">
+        <div class="relative z-10 text-center pl-4 pt-5">
           <div class="font-cinzel text-[10px] tracking-[0.3em] text-[#e6c86e]/85 uppercase">Sage Tower Grimoire</div>
         </div>
 
-        <!-- กรอบข้าวหลามตัดตรงกลาง + วงเวท & ตราสุริยัน-นักเวท-เล่นแร่แปรธาตุ -->
-        <div class="relative z-10 pl-4 flex items-center justify-center my-2">
+        <div class="relative z-10 pl-4 flex items-center justify-center my-auto">
           <svg class="w-56 h-56 sm:w-64 sm:h-64 drop-shadow-[0_0_16px_rgba(212,175,55,0.28)]" viewBox="0 0 260 260">
             <defs>
               <linearGradient id="sunGold" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -404,8 +402,7 @@
           </svg>
         </div>
 
-        <!-- ป้ายชื่อหน้าปก "สุริยันแห่งเงินตรา" (ไม่มีปุ่มเกะกะ) -->
-        <div class="relative z-10 pl-4 w-full text-center flex flex-col items-center pb-3">
+        <div class="relative z-10 pl-4 w-full text-center flex flex-col items-center pb-6">
           <div class="w-full max-w-[260px] py-2.5 px-4 rounded-lg border border-[#d4af37]/80 bg-[#071913]/85 shadow-inner">
             <h1 class="font-title text-xl sm:text-2xl font-bold tracking-wide rainbow-foil-text">
               สุริยันแห่งเงินตรา
@@ -423,7 +420,6 @@
     ====================================== -->
     <section class="ebook-page" data-page="1">
       <div class="grimoire-panel p-4 sm:p-6 flex flex-col gap-4 my-auto">
-        <!-- หัวหน้า 2 -->
         <div class="flex items-center justify-between border-b border-[#d4af37]/25 pb-3">
           <div>
             <div class="font-mono-num text-[10px] text-[#e6c86e]/70 uppercase tracking-widest">Page 2 / 3</div>
@@ -432,7 +428,6 @@
           <span class="text-[11px] text-emerald-200/65">ปัดขวา: ปก • ปัดซ้าย: สรุป</span>
         </div>
 
-        <!-- ช่องโยน/เลือกสลิปหลายใบ (กันการปัดเปลี่ยนหน้าขณะลากไฟล์) -->
         <input id="slipInput" type="file" accept="image/*" multiple class="hidden" />
         <div id="slipDropZone" class="no-swipe slip-dropzone p-6 flex flex-col items-center justify-center text-center" role="button" tabindex="0">
           <div class="w-12 h-12 rounded-full border border-[#d4af37]/65 bg-[#0f3b2e] flex items-center justify-center mb-2.5">
@@ -448,7 +443,6 @@
           </div>
         </div>
 
-        <!-- รายการสลิปรอตรวจทานและกรอกยอดเงิน -->
         <div id="pendingSection" class="no-swipe hidden rounded-xl border border-[#d4af37]/30 bg-[#071913]/80 p-3 flex flex-col gap-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-[#e6c86e]">ตรวจทานยอดเงินก่อนบันทึก (<span id="pendingCount">0</span> ใบ)</span>
@@ -460,7 +454,6 @@
           </button>
         </div>
 
-        <!-- เพิ่มรายการด้วยมือด่วน -->
         <div class="no-swipe rounded-xl border border-[#d4af37]/25 bg-[#071913]/65 p-3.5">
           <div class="text-xs font-semibold text-[#e6c86e] mb-2">บันทึกรายการด้วยมือ</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -472,7 +465,6 @@
           </div>
         </div>
 
-        <!-- ช่องตั้งโควตารายวัน รายเดือน และรายปี -->
         <div class="no-swipe rounded-xl border border-[#d4af37]/25 bg-[#071913]/65 p-4 space-y-3">
           <div class="text-xs sm:text-sm font-semibold text-[#e6c86e]">ตั้งโควตาการใช้จ่าย</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -503,11 +495,11 @@
     ====================================== -->
     <section class="ebook-page" data-page="2">
       <div class="grimoire-panel p-4 sm:p-6 flex flex-col gap-4 my-auto">
-        <!-- หัวหน้า 3 + ไอคอนเชื่อม Google Sheets ส่วนตัว (OAuth) -->
         <div class="flex items-start justify-between gap-2 border-b border-[#d4af37]/25 pb-3">
           <div>
             <div class="font-mono-num text-[10px] text-[#e6c86e]/70 uppercase tracking-widest">Page 3 / 3</div>
             <h2 class="font-title text-lg sm:text-xl font-bold text-[#e6c86e]">ยอดสรุป &amp; สถิติ</h2>
+            <div id="sheetsStatusBadge" class="text-[11px] text-emerald-200/65 mt-0.5">Sheets: ยังไม่ได้เชื่อมต่อ (เก็บในเครื่อง)</div>
           </div>
           <div class="flex items-center gap-2">
             <button id="oauthBtn" class="gold-btn p-2" title="เชื่อม Google Sheets ส่วนตัว (OAuth)" aria-label="เชื่อม Google Sheets ส่วนตัว">
@@ -515,9 +507,24 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
               </svg>
             </button>
+            <button id="syncSheetBtn" class="gold-btn px-2.5 py-1.5 text-[11px]" title="ซิงก์ข้อมูลกับ Google Sheets">
+              ซิงก์
+            </button>
             <button id="exportCsvBtn" class="gold-btn px-2.5 py-1.5 text-[11px]">
               CSV
             </button>
+          </div>
+        </div>
+
+        <!-- กล่องตั้งค่า Spreadsheet ID สำหรับ Google Sheets ส่วนตัว -->
+        <div id="sheetsConfigBox" class="no-swipe rounded-xl border border-[#d4af37]/25 bg-[#071913]/75 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="sheetIdInput" class="text-[11px] font-semibold text-[#e6c86e]">Google Spreadsheet ID (หรือวางลิงก์ชีต)</label>
+            <button id="saveSheetIdBtn" class="gold-btn px-2.5 py-1 text-[11px]">บันทึกชีต</button>
+          </div>
+          <input id="sheetIdInput" type="text" placeholder="เช่น 1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms" class="emerald-input font-mono-num text-xs py-1.5" />
+          <div class="text-[10px] text-emerald-100/60">
+            ระบบจะใช้แท็บ <span class="font-mono-num text-[#e6c86e]">Transactions</span> (A:F) และ <span class="font-mono-num text-[#e6c86e]">Config</span> (A:B) อัตโนมัติ
           </div>
         </div>
 
@@ -590,10 +597,9 @@
         </div>
       </div>
     </section>
-
   </div>
 
-  <!-- ตัวบอกตำแหน่งหน้าแบบบางๆ (1 · 2 · 3) ที่แตะข้ามหน้าได้ -->
+  <!-- ตัวบอกตำแหน่งหน้า (1 · 2 · 3) -->
   <nav class="page-dots" aria-label="ตัวบอกตำแหน่งหน้า">
     <button class="page-dot active" data-goto="0" aria-label="ไปหน้า 1 หน้าปก">1</button>
     <span class="page-dot-sep">·</span>
@@ -608,11 +614,179 @@
   <script>
     const KEY_TX = 'sun_currency_tx_v1';
     const KEY_QUOTA = 'sun_currency_quota_v1';
+    const KEY_SHEET_ID = 'sun_currency_sheet_id_v1';
+
+    const GOOGLE_CLIENT_ID = '245027652873-85bo1fqvsr4vgo6ka46qfutk5qbb7ddn.apps.googleusercontent.com';
+    const SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 
     let transactions = [];
     let quotas = { daily: 500, monthly: 15000, yearly: 180000 };
     let pendingSlips = [];
     let currentPage = 0;
+
+    let googleAccessToken = null;
+    let tokenClient = null;
+    let spreadsheetId = '';
+
+    function extractSpreadsheetId(input) {
+      const val = String(input || '').trim();
+      const match = val.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return match ? match[1] : val;
+    }
+
+    function updateSheetsStatus(msg, isConnected = false) {
+      const el = document.getElementById('sheetsStatusBadge');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = isConnected
+        ? 'text-[11px] text-emerald-300 mt-0.5'
+        : 'text-[11px] text-emerald-200/65 mt-0.5';
+    }
+
+    function initGoogleAuth() {
+      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) return;
+      if (tokenClient) return;
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: SHEETS_SCOPE,
+        callback: async (resp) => {
+          if (resp && resp.access_token) {
+            googleAccessToken = resp.access_token;
+            updateSheetsStatus('Sheets: เชื่อมต่อ OAuth แล้ว', true);
+            toast('เชื่อมต่อบัญชี Google สำเร็จแล้วค่ะ', 'emerald');
+            if (spreadsheetId) {
+              await syncWithGoogleSheets();
+            } else {
+              toast('กรุณากรอก Spreadsheet ID แล้วกด "ซิงก์"', 'gold');
+            }
+          } else {
+            toast('ไม่ได้รับสิทธิ์การเชื่อมต่อ Google', 'amber');
+          }
+        }
+      });
+    }
+
+    function requestGoogleAuth() {
+      initGoogleAuth();
+      if (!tokenClient) {
+        toast('กำลังโหลด Google OAuth กรุณาลองอีกครั้ง', 'amber');
+        return;
+      }
+      tokenClient.requestAccessToken({ prompt: googleAccessToken ? '' : 'consent' });
+    }
+
+    async function sheetsRequest(path, options = {}) {
+      if (!googleAccessToken) {
+        requestGoogleAuth();
+        throw new Error('ยังไม่ได้เชื่อมต่อ Google OAuth');
+      }
+      const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}${path}`, {
+        ...options,
+        headers: {
+          'Authorization': `Bearer ${googleAccessToken}`,
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Sheets API (${res.status}): ${errText}`);
+      }
+      return res.json();
+    }
+
+    async function ensureSheetTabs() {
+      const meta = await sheetsRequest('?fields=sheets.properties.title');
+      const existing = new Set((meta.sheets || []).map((s) => s.properties.title));
+      const requests = [];
+      if (!existing.has('Transactions')) requests.push({ addSheet: { properties: { title: 'Transactions' } } });
+      if (!existing.has('Config')) requests.push({ addSheet: { properties: { title: 'Config' } } });
+      if (requests.length) {
+        await sheetsRequest(':batchUpdate', {
+          method: 'POST',
+          body: JSON.stringify({ requests })
+        });
+      }
+      // ใส่หัวตารางถ้ายังว่าง
+      const headerRes = await sheetsRequest('/values/Transactions!A1:F1');
+      if (!headerRes.values || !headerRes.values.length) {
+        await sheetsRequest('/values/Transactions!A1:F1?valueInputOption=USER_ENTERED', {
+          method: 'PUT',
+          body: JSON.stringify({ values: [['id', 'date', 'amount', 'note', 'ref_id', 'has_qr']] })
+        });
+      }
+    }
+
+    async function syncWithGoogleSheets() {
+      if (!spreadsheetId) {
+        toast('กรุณากรอก Spreadsheet ID ก่อนซิงก์', 'amber');
+        return;
+      }
+      if (!googleAccessToken) {
+        requestGoogleAuth();
+        return;
+      }
+      try {
+        updateSheetsStatus('Sheets: กำลังซิงก์...', true);
+        await ensureSheetTabs();
+
+        // ดึงรายการเดิมจากชีต
+        const dataRes = await sheetsRequest('/values/Transactions!A2:F');
+        const sheetRows = dataRes.values || [];
+        const byRef = new Map();
+
+        for (const r of sheetRows) {
+          const tx = {
+            id: r[0] || `sh-${Math.random().toString(36).slice(2, 8)}`,
+            date: r[1] || todayISO(),
+            amount: Number(r[2]) || 0,
+            note: r[3] || 'รายการใช้จ่าย',
+            refId: r[4] || '',
+            hasQr: String(r[5] || '').toLowerCase() === 'yes' || r[5] === true
+          };
+          if (tx.refId) byRef.set(tx.refId, tx);
+        }
+
+        // รวมรายการจากเครื่อง (กันซ้ำด้วย refId)
+        const newRowsToAppend = [];
+        for (const tx of transactions) {
+          if (!tx.refId || !byRef.has(tx.refId)) {
+            if (tx.refId) byRef.set(tx.refId, tx);
+            newRowsToAppend.push([tx.id, tx.date, tx.amount, tx.note, tx.refId, tx.hasQr ? 'yes' : 'no']);
+          }
+        }
+
+        if (newRowsToAppend.length) {
+          await sheetsRequest('/values/Transactions!A:F:append?valueInputOption=USER_ENTERED', {
+            method: 'POST',
+            body: JSON.stringify({ values: newRowsToAppend })
+          });
+        }
+
+        // อัปเดตโควตาลง Config
+        await sheetsRequest('/values/Config!A1:B4?valueInputOption=USER_ENTERED', {
+          method: 'PUT',
+          body: JSON.stringify({
+            values: [
+              ['key', 'value'],
+              ['daily_quota', quotas.daily],
+              ['monthly_quota', quotas.monthly],
+              ['yearly_quota', quotas.yearly]
+            ]
+          })
+        });
+
+        transactions = Array.from(byRef.values()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        saveState();
+        renderStats();
+        updateSheetsStatus(`Sheets: ซิงก์แล้ว (${transactions.length} รายการ)`, true);
+        toast(`ซิงก์ Google Sheets สำเร็จ (+${newRowsToAppend.length} แถวใหม่)`, 'emerald');
+      } catch (err) {
+        console.error(err);
+        updateSheetsStatus('Sheets: ซิงก์ไม่สำเร็จ', false);
+        toast('ซิงก์ชีตไม่สำเร็จ ตรวจสอบสิทธิ์แชร์ชีตหรือ Client ID', 'red');
+      }
+    }
 
     function goToPage(index) {
       currentPage = Math.max(0, Math.min(2, index));
@@ -689,6 +863,10 @@
       } catch (e) {
         transactions = [];
       }
+
+      spreadsheetId = localStorage.getItem(KEY_SHEET_ID) || '';
+      document.getElementById('sheetIdInput').value = spreadsheetId;
+      if (spreadsheetId) updateSheetsStatus('Sheets: พร้อมซิงก์ (รอ OAuth)', false);
 
       document.getElementById('qDaily').value = quotas.daily;
       document.getElementById('qMonthly').value = quotas.monthly;
@@ -979,18 +1157,14 @@
       loadState();
       renderStats();
       startCountdown();
+      setTimeout(initGoogleAuth, 600);
 
-      // ตัวบอกตำแหน่งหน้า (1 · 2 · 3)
       document.querySelectorAll('.page-dot').forEach((dot) => {
         dot.addEventListener('click', () => goToPage(Number(dot.getAttribute('data-goto'))));
       });
 
-      // ปัดซ้าย-ขวา (Touch & Mouse Drag) ทั่วทั้งเล่ม
       const track = document.getElementById('ebookTrack');
-      let startX = 0;
-      let startY = 0;
-      let currentDx = 0;
-      let isDragging = false;
+      let startX = 0, startY = 0, currentDx = 0, isDragging = false;
 
       function shouldIgnoreSwipe(target) {
         return Boolean(target.closest('.no-swipe, input, textarea, select, button, #slipDropZone'));
@@ -1008,7 +1182,6 @@
         if (!isDragging) return;
         const dx = e.clientX - startX;
         const dy = e.clientY - startY;
-        // ถ้าลากแนวตั้งมากกว่าแนวนอน ให้ปล่อยเป็นสกรอลล์ปกติ
         if (Math.abs(dy) > Math.abs(dx) && Math.abs(dx) < 12) {
           isDragging = false;
           return;
@@ -1023,13 +1196,9 @@
       function endDrag() {
         if (!isDragging) return;
         isDragging = false;
-        if (currentDx < -60 && currentPage < 2) {
-          goToPage(currentPage + 1);
-        } else if (currentDx > 60 && currentPage > 0) {
-          goToPage(currentPage - 1);
-        } else {
-          goToPage(currentPage);
-        }
+        if (currentDx < -60 && currentPage < 2) goToPage(currentPage + 1);
+        else if (currentDx > 60 && currentPage > 0) goToPage(currentPage - 1);
+        else goToPage(currentPage);
         currentDx = 0;
       }
 
@@ -1037,14 +1206,12 @@
       track.addEventListener('pointercancel', endDrag);
       track.addEventListener('pointerleave', endDrag);
 
-      // รองรับคีย์บอร์ดลูกศรซ้าย/ขวาบนเดสก์ท็อป
       window.addEventListener('keydown', (e) => {
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
         if (e.key === 'ArrowRight') goToPage(currentPage + 1);
         if (e.key === 'ArrowLeft') goToPage(currentPage - 1);
       });
 
-      // อัปโหลดสลิปหลายใบ
       const dropZone = document.getElementById('slipDropZone');
       const slipInput = document.getElementById('slipInput');
       dropZone.addEventListener('click', () => slipInput.click());
@@ -1059,12 +1226,12 @@
         if (e.dataTransfer && e.dataTransfer.files) handleSlipUpload(e.dataTransfer.files);
       });
 
-      // บันทึกสลิปจากคิว
       document.getElementById('clearPendingBtn').addEventListener('click', () => {
         pendingSlips = [];
         renderPending();
       });
-      document.getElementById('savePendingBtn').addEventListener('click', () => {
+
+      document.getElementById('savePendingBtn').addEventListener('click', async () => {
         let saved = 0, skippedDup = 0, skippedEmpty = 0;
         for (const p of pendingSlips) {
           const amt = Number(p.amount);
@@ -1086,12 +1253,12 @@
           pendingSlips = [];
           renderPending();
           toast(`บันทึกสำเร็จ ${saved} รายการ`, 'emerald');
+          if (googleAccessToken && spreadsheetId) syncWithGoogleSheets();
         }
         if (skippedDup > 0) toast(`ข้ามสลิป QR ซ้ำ ${skippedDup} ใบ`, 'red');
         if (skippedEmpty > 0 && saved === 0) toast('กรุณากรอกยอดเงินมากกว่า 0 บาท', 'amber');
       });
 
-      // เพิ่มรายการด้วยมือ
       document.getElementById('addManualBtn').addEventListener('click', () => {
         const amtEl = document.getElementById('manualAmount');
         const noteEl = document.getElementById('manualNote');
@@ -1110,9 +1277,9 @@
         saveState();
         renderStats();
         toast('บันทึกรายการเข้าสมุดแล้ว', 'emerald');
+        if (googleAccessToken && spreadsheetId) syncWithGoogleSheets();
       });
 
-      // บันทึกโควตา
       document.getElementById('saveQuotaBtn').addEventListener('click', () => {
         quotas = {
           daily: Number(document.getElementById('qDaily').value) || 500,
@@ -1122,15 +1289,22 @@
         saveState();
         renderStats();
         toast('บันทึกโควตาเรียบร้อยแล้ว', 'gold');
+        if (googleAccessToken && spreadsheetId) syncWithGoogleSheets();
       });
 
-      // Export CSV & OAuth จำลอง
+      document.getElementById('saveSheetIdBtn').addEventListener('click', () => {
+        const id = extractSpreadsheetId(document.getElementById('sheetIdInput').value);
+        spreadsheetId = id;
+        localStorage.setItem(KEY_SHEET_ID, id);
+        document.getElementById('sheetIdInput').value = id;
+        updateSheetsStatus(id ? (googleAccessToken ? 'Sheets: เชื่อมต่อ OAuth แล้ว' : 'Sheets: พร้อมซิงก์ (รอ OAuth)') : 'Sheets: ยังไม่ได้เชื่อมต่อ (เก็บในเครื่อง)', Boolean(id && googleAccessToken));
+        toast(id ? 'บันทึก Spreadsheet ID แล้ว' : 'ล้าง Spreadsheet ID แล้ว', 'gold');
+      });
+
+      document.getElementById('oauthBtn').addEventListener('click', requestGoogleAuth);
+      document.getElementById('syncSheetBtn').addEventListener('click', syncWithGoogleSheets);
       document.getElementById('exportCsvBtn').addEventListener('click', exportToCSV);
-      document.getElementById('oauthBtn').addEventListener('click', () => {
-        toast('โหมดต้นแบบ: เก็บข้อมูลใน Local Storage และกดปุ่ม CSV เพื่อนำเข้า Google Sheets ส่วนตัวได้ทันที', 'gold');
-      });
 
-      // เติมตัวอย่าง / ล้างทั้งหมด
       document.getElementById('seedDemoBtn').addEventListener('click', () => {
         transactions = createDemoTransactions();
         saveState();
