@@ -124,38 +124,26 @@
   <div id="toastArea" class="fixed top-3 left-1/2 -translate-x-1/2 z-[80] flex flex-col gap-2 w-[92vw] max-w-md pointer-events-none"></div>
 
   <div id="ebookTrack" class="ebook-track">
-    <!-- หน้า 1: หน้าปก -->
-    <section class="ebook-page cover-page" data-page="0">
-      <div class="book-cover-card leather-texture">
-        <div class="book-spine"><div class="spine-foil-line rainbow-foil-edge"></div></div>
-        <div class="relative z-10 text-center pl-4 pt-5">
-          <div class="font-cinzel text-[10px] tracking-[0.3em] text-[#e6c86e]/85 uppercase">Sage Tower Grimoire</div>
-        </div>
-        <div class="relative z-10 pl-4 flex items-center justify-center my-auto">
-          <svg class="w-56 h-56 drop-shadow-[0_0_16px_rgba(212,175,55,0.28)]" viewBox="0 0 260 260">
-            <polygon points="130,8 252,130 130,252 8,130" fill="rgba(7,25,19,0.75)" stroke="#d4af37" stroke-width="2.2" />
-            <g class="spin-slow">
-              <circle cx="130" cy="130" r="82" fill="none" stroke="#e6c86e" stroke-width="1.2" stroke-dasharray="6 4" />
-              <circle cx="130" cy="48" r="3" fill="#e6c86e" /><circle cx="130" cy="212" r="3" fill="#e6c86e" />
-              <circle cx="48" cy="130" r="3" fill="#e6c86e" /><circle cx="212" cy="130" r="3" fill="#e6c86e" />
-            </g>
-            <g class="spin-reverse">
-              <polygon points="130,72 180,159 80,159" fill="none" stroke="#d4af37" stroke-width="1.1" />
-              <polygon points="130,188 180,101 80,101" fill="none" stroke="#d4af37" stroke-width="1.1" />
-            </g>
-            <circle cx="130" cy="130" r="26" fill="rgba(212,175,55,0.14)" stroke="#e6c86e" stroke-width="2" />
-            <circle cx="130" cy="130" r="12" fill="#e6c86e" />
-          </svg>
-        </div>
-        <div class="relative z-10 pl-4 w-full text-center flex flex-col items-center pb-6 gap-2">
-          <div class="w-full max-w-[260px] py-2.5 px-4 rounded-lg border border-[#d4af37]/80 bg-[#071913]/85">
-            <h1 class="font-title text-xl sm:text-2xl font-bold tracking-wide rainbow-foil-text">สุริยันแห่งเงินตรา</h1>
-          </div>
-          <button id="installPwaBtn" class="hidden gold-btn px-4 py-1.5 text-xs font-semibold">ติดตั้งแอปลงมือถือ</button>
-          <div class="text-[11px] text-[#e6c86e]/65 tracking-wider font-mono-num">← ปัดซ้ายเพื่อเปิดหน้า</div>
-        </div>
+   <!-- หน้า 1: หน้าปกกริมัวร์ (ดึงภาพปกจริง) -->
+<section class="ebook-page cover-page" data-page="0">
+  <div class="book-cover-card leather-texture" style="background-image: url('./icon-512.png'); background-size: cover; background-position: center;">
+    <div class="book-spine"><div class="spine-foil-line rainbow-foil-edge"></div></div>
+    <div class="absolute inset-0 bg-black/20 pointer-events-none"></div>
+    
+    <div class="relative z-10 text-center pl-4 pt-5">
+      <div class="font-cinzel text-[10px] tracking-[0.3em] text-[#e6c86e]/90 uppercase">Sage Tower Grimoire</div>
+    </div>
+    
+    <!-- กล่องชื่อทองสลัก -->
+    <div class="relative z-10 pl-4 w-full text-center flex flex-col items-center pb-6 gap-2 mt-auto">
+      <div class="w-full max-w-[260px] py-2.5 px-4 rounded-lg border border-[#d4af37]/80 bg-[#071913]/90 shadow-2xl backdrop-blur-sm">
+        <h1 class="font-title text-xl sm:text-2xl font-bold tracking-wide rainbow-foil-text">สุริยันแห่งเงินตรา</h1>
       </div>
-    </section>
+      <button id="installPwaBtn" class="hidden gold-btn-solid px-5 py-2 text-xs font-semibold shadow-lg">ติดตั้งแอปลงมือถือ</button>
+      <div class="mt-1 text-[11px] text-[#e6c86e]/75 tracking-wider font-mono-num">← ปัดซ้ายเพื่อเปิดหน้า</div>
+    </div>
+  </div>
+</section>
 
     <!-- หน้า 2: แท่นอัปสลิป (Hybrid QR + OCR) & ตั้งโควตา -->
     <section class="ebook-page" data-page="1">
