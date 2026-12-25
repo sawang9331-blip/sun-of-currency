@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sun-of-currency-v2';
+const CACHE_NAME = 'sun-of-currency-v3';
 const ASSETS = [
   './',
   './index.html',
