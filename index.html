@@ -5,54 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>สุริยันแห่งเงินตรา // Sun of Currency</title>
 
-  <!-- โหลด Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PWA & iOS Meta -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#071913" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="สุริยันเงินตรา" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
 
-  <!-- โหลด Google Fonts: Cinzel, Noto Serif Thai, Sarabun และ JetBrains Mono -->
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=JetBrains+Mono:wght@400;600;700&family=Noto+Serif+Thai:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- โหลด jsQR สำหรับอ่าน QR Code จากรูปสลิปในเครื่อง -->
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-
-  <!-- โหลด Google Identity Services สำหรับ OAuth ฝั่งเบราว์เซอร์ -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <style>
     :root {
       --emerald-deep: #071913;
-      --emerald-bg: #0f3b2e;
-      --emerald-mid: #164a3a;
-      --emerald-panel: #0b1f19;
       --gold: #d4af37;
       --gold-light: #e6c86e;
-      --gold-dim: rgba(212, 175, 55, 0.32);
-      --warn-amber: #e08a2d;
-      --warn-crimson: #b84336;
       --ink-cream: #f4efe1;
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: 'Sarabun', sans-serif;
-      background-color: var(--emerald-deep);
-      color: var(--ink-cream);
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Sarabun', sans-serif; background-color: var(--emerald-deep); color: var(--ink-cream);
       background-image:
         radial-gradient(circle at 50% 15%, rgba(22, 74, 58, 0.65) 0%, transparent 60%),
-        radial-gradient(circle at 12% 85%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
         linear-gradient(180deg, #071913 0%, #0a221a 55%, #05130e 100%);
     }
-
     .font-title { font-family: 'Noto Serif Thai', 'Cinzel', serif; }
     .font-cinzel { font-family: 'Cinzel', serif; }
     .font-mono-num { font-family: 'JetBrains Mono', monospace; }
@@ -60,364 +45,119 @@
     .leather-texture {
       background-image:
         radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
-        radial-gradient(rgba(0, 0, 0, 0.22) 1px, transparent 0),
-        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0px, rgba(255, 255, 255, 0.012) 2px, transparent 2px, transparent 6px),
         linear-gradient(145deg, #164a3a 0%, #0f3b2e 52%, #082018 100%);
-      background-size: 16px 16px, 12px 12px, 100% 100%, 100% 100%;
-      background-position: 0 0, 6px 6px, 0 0, 0 0;
+      background-size: 16px 16px, 100% 100%;
     }
-
     @keyframes foilSheen {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
-
     .rainbow-foil-edge {
-      background: linear-gradient(
-        120deg,
-        #d4af37 0%, #e6c86e 16%, #f59e0b 30%, #67e8f9 44%,
-        #c4b5fd 58%, #f9a8d4 72%, #fde68a 86%, #d4af37 100%
-      );
-      background-size: 320% 320%;
-      animation: foilSheen 9s ease-in-out infinite;
+      background: linear-gradient(120deg, #d4af37 0%, #e6c86e 25%, #67e8f9 50%, #ddd6fe 75%, #d4af37 100%);
+      background-size: 320% 320%; animation: foilSheen 9s ease-in-out infinite;
     }
-
     .rainbow-foil-text {
-      background: linear-gradient(
-        115deg,
-        #d4af37, #e6c86e, #a7f3d0, #bae6fd, #ddd6fe, #e6c86e, #d4af37
-      );
-      background-size: 280% 280%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      background: linear-gradient(115deg, #d4af37, #e6c86e, #a7f3d0, #bae6fd, #ddd6fe, #d4af37);
+      background-size: 280% 280%; -webkit-background-clip: text; background-clip: text; color: transparent;
       animation: foilSheen 10s linear infinite;
     }
-
-    /* ระบบ E-Book 3 หน้า */
     .ebook-track {
-      display: flex;
-      width: 300vw;
-      height: 100%;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
+      display: flex; width: 300vw; height: 100%;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform;
     }
-
-    .ebook-track.dragging {
-      transition: none;
-    }
-
+    .ebook-track.dragging { transition: none; }
     .ebook-page {
-      width: 100vw;
-      height: 100%;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 12px 14px 64px;
+      width: 100vw; height: 100%; flex-shrink: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start; overflow-y: auto; padding: 12px 14px 70px;
     }
-
-    .ebook-page.cover-page {
-      justify-content: center;
-      padding: 16px 16px 56px;
-      overflow: hidden;
-    }
-
+    .ebook-page.cover-page { justify-content: center; padding: 16px 16px 60px; overflow: hidden; }
     .book-cover-card {
-      position: relative;
-      width: 100%;
-      max-width: 400px;
-      aspect-ratio: 3 / 4.25;
-      max-height: 82vh;
-      border-radius: 10px 20px 20px 10px;
-      box-shadow:
-        -10px 20px 44px rgba(0, 0, 0, 0.78),
-        inset 14px 0 28px rgba(0, 0, 0, 0.65),
-        inset 0 0 0 1px rgba(230, 200, 110, 0.45);
-      border: 2px solid var(--gold);
-      overflow: hidden;
-      user-select: none;
-      touch-action: pan-y;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      position: relative; width: 100%; max-width: 400px; aspect-ratio: 3 / 4.25; max-height: 82vh;
+      border-radius: 10px 20px 20px 10px; border: 2px solid var(--gold); overflow: hidden;
+      user-select: none; touch-action: pan-y; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: -10px 20px 44px rgba(0, 0, 0, 0.78), inset 14px 0 28px rgba(0, 0, 0, 0.65);
     }
-
     .book-spine {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 22px;
+      position: absolute; left: 0; top: 0; bottom: 0; width: 22px; z-index: 5;
       background: linear-gradient(90deg, #040e0a 0%, #164a3a 45%, #071b14 100%);
       border-right: 1px solid rgba(212, 175, 55, 0.55);
-      z-index: 5;
     }
-
-    .spine-foil-line {
-      position: absolute;
-      left: 9px;
-      top: 18px;
-      bottom: 18px;
-      width: 2px;
-      opacity: 0.72;
-    }
-
+    .spine-foil-line { position: absolute; left: 9px; top: 18px; bottom: 18px; width: 2px; opacity: 0.72; }
     .grimoire-panel {
-      background: rgba(11, 31, 25, 0.94);
-      border: 1px solid rgba(212, 175, 55, 0.36);
-      border-radius: 16px;
-      box-shadow:
-        0 18px 42px rgba(0, 0, 0, 0.55),
-        inset 0 0 28px rgba(212, 175, 55, 0.04);
-      width: 100%;
-      max-width: 720px;
+      background: rgba(11, 31, 25, 0.94); border: 1px solid rgba(212, 175, 55, 0.36);
+      border-radius: 16px; width: 100%; max-width: 720px; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
     }
-
     .gold-btn {
       background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(230, 200, 110, 0.08));
-      border: 1px solid rgba(212, 175, 55, 0.65);
-      color: var(--gold-light);
-      border-radius: 10px;
-      transition: all 0.2s ease;
-      cursor: pointer;
+      border: 1px solid rgba(212, 175, 55, 0.65); color: var(--gold-light); border-radius: 10px; cursor: pointer;
     }
-
-    .gold-btn:hover {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.34), rgba(230, 200, 110, 0.18));
-    }
-
     .gold-btn-solid {
-      background: linear-gradient(135deg, #d4af37, #e6c86e);
-      color: #071913;
-      font-weight: 700;
-      border-radius: 10px;
-      transition: all 0.2s ease;
-      cursor: pointer;
+      background: linear-gradient(135deg, #d4af37, #e6c86e); color: #071913; font-weight: 700; border-radius: 10px; cursor: pointer;
     }
-
-    .gold-btn-solid:hover {
-      filter: brightness(1.06);
-    }
-
     .emerald-input {
-      background: rgba(6, 20, 15, 0.9);
-      border: 1px solid rgba(212, 175, 55, 0.32);
-      color: var(--ink-cream);
-      border-radius: 10px;
-      padding: 0.5rem 0.75rem;
-      width: 100%;
-      font-size: 0.9rem;
-      outline: none;
-      transition: border-color 0.2s ease;
+      background: rgba(6, 20, 15, 0.9); border: 1px solid rgba(212, 175, 55, 0.32); color: var(--ink-cream);
+      border-radius: 10px; padding: 0.5rem 0.75rem; width: 100%; font-size: 0.85rem; outline: none;
     }
-
-    .emerald-input:focus {
-      border-color: var(--gold-light);
-    }
-
+    .emerald-input:focus { border-color: var(--gold-light); }
     .slip-dropzone {
       border: 1.5px dashed rgba(212, 175, 55, 0.55);
       background: radial-gradient(circle at center, rgba(22, 74, 58, 0.48) 0%, rgba(7, 22, 17, 0.85) 76%);
-      border-radius: 14px;
-      transition: all 0.22s ease;
-      cursor: pointer;
+      border-radius: 14px; cursor: pointer;
     }
-
-    .slip-dropzone:hover,
-    .slip-dropzone.drag-over {
-      border-color: var(--gold-light);
-      background: radial-gradient(circle at center, rgba(212, 175, 55, 0.14) 0%, rgba(7, 22, 17, 0.92) 76%);
-    }
-
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .spin-slow { animation: spinSlow 46s linear infinite; transform-origin: center; }
     .spin-reverse { animation: spinSlow 62s linear infinite reverse; transform-origin: center; }
-
     .page-dots {
-      position: fixed;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 60;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(7, 25, 19, 0.82);
-      border: 1px solid rgba(212, 175, 55, 0.32);
-      backdrop-filter: blur(8px);
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 60;
+      display: flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 999px;
+      background: rgba(7, 25, 19, 0.86); border: 1px solid rgba(212, 175, 55, 0.35); backdrop-filter: blur(8px);
     }
-
     .page-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: rgba(230, 200, 110, 0.55);
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: all 0.25s ease;
+      width: 24px; height: 24px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      display: flex; align-items: center; justify-content: center; color: rgba(230, 200, 110, 0.6); cursor: pointer;
     }
-
-    .page-dot.active {
-      color: #071913;
-      background: linear-gradient(135deg, #d4af37, #e6c86e);
-      font-weight: 700;
-      box-shadow: 0 0 10px rgba(212, 175, 55, 0.45);
-    }
+    .page-dot.active { color: #071913; background: linear-gradient(135deg, #d4af37, #e6c86e); font-weight: 700; }
   </style>
 </head>
 <body>
-  <!-- พื้นที่แจ้งเตือน Toast -->
   <div id="toastArea" class="fixed top-3 left-1/2 -translate-x-1/2 z-[80] flex flex-col gap-2 w-[92vw] max-w-md pointer-events-none"></div>
 
-  <!-- รางเลื่อน E-Book 3 หน้า -->
   <div id="ebookTrack" class="ebook-track">
-    <!-- =====================================
-         หน้า 1: หน้าปกกริมัวร์
-    ====================================== -->
+    <!-- หน้า 1: หน้าปก -->
     <section class="ebook-page cover-page" data-page="0">
       <div class="book-cover-card leather-texture">
-        <div class="book-spine">
-          <div class="spine-foil-line rainbow-foil-edge"></div>
-        </div>
-
-        <!-- กรอบฟิลิกรี SVG รอบปก -->
-        <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 560" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#a88322" />
-              <stop offset="28%" stop-color="#e6c86e" />
-              <stop offset="52%" stop-color="#d4af37" />
-              <stop offset="78%" stop-color="#f3e29f" />
-              <stop offset="100%" stop-color="#8f6c17" />
-            </linearGradient>
-            <linearGradient id="iridescentTrim" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#d4af37" stop-opacity="0.85" />
-              <stop offset="25%" stop-color="#6ee7b7" stop-opacity="0.55" />
-              <stop offset="50%" stop-color="#93c5fd" stop-opacity="0.55" />
-              <stop offset="75%" stop-color="#ddd6fe" stop-opacity="0.55" />
-              <stop offset="100%" stop-color="#e6c86e" stop-opacity="0.85" />
-            </linearGradient>
-          </defs>
-          <rect x="28" y="18" width="354" height="524" rx="9" fill="none" stroke="url(#goldFoil)" stroke-width="2.4" />
-          <rect x="36" y="26" width="338" height="508" rx="6" fill="none" stroke="url(#iridescentTrim)" stroke-width="1" opacity="0.7" />
-          <rect x="44" y="34" width="322" height="492" rx="4" fill="none" stroke="url(#goldFoil)" stroke-width="0.9" stroke-dasharray="5 3" opacity="0.85" />
-
-          <g fill="none" stroke="url(#goldFoil)" stroke-linecap="round">
-            <path d="M36 112 C36 62, 54 34, 112 34 M48 88 C58 58, 76 48, 102 48 M54 68 C70 68, 76 58, 76 44" stroke-width="1.8" />
-            <path d="M48 106 C58 98, 66 86, 62 74 C52 76, 46 84, 48 94" stroke-width="1.2" />
-            <circle cx="62" cy="58" r="2.2" fill="#e6c86e" />
-            <path d="M374 112 C374 62, 356 34, 298 34 M362 88 C352 58, 334 48, 308 48 M356 68 C340 68, 334 58, 334 44" stroke-width="1.8" />
-            <path d="M362 106 C352 98, 344 86, 348 74 C358 76, 364 84, 362 94" stroke-width="1.2" />
-            <circle cx="348" cy="58" r="2.2" fill="#e6c86e" />
-            <path d="M36 448 C36 498, 54 526, 112 526 M48 472 C58 502, 76 512, 102 512 M54 492 C70 492, 76 502, 76 516" stroke-width="1.8" />
-            <path d="M48 454 C58 462, 66 474, 62 486 C52 484, 46 476, 48 466" stroke-width="1.2" />
-            <circle cx="62" cy="502" r="2.2" fill="#e6c86e" />
-            <path d="M374 448 C374 498, 356 526, 298 526 M362 472 C352 502, 334 512, 308 512 M356 492 C340 492, 334 502, 334 516" stroke-width="1.8" />
-            <path d="M362 454 C352 462, 344 474, 348 486 C358 484, 364 476, 362 466" stroke-width="1.2" />
-            <circle cx="348" cy="502" r="2.2" fill="#e6c86e" />
-          </g>
-
-          <g fill="url(#goldFoil)" opacity="0.85">
-            <polygon points="36,280 42,272 48,280 42,288" />
-            <polygon points="362,280 368,272 374,280 368,288" />
-            <polygon points="205,28 212,34 205,40 198,34" />
-            <polygon points="205,520 212,526 205,532 198,526" />
-          </g>
-        </svg>
-
-        <div class="absolute inset-[14px] left-[34px] rounded pointer-events-none opacity-40 p-[1px] rainbow-foil-edge">
-          <div class="w-full h-full rounded bg-transparent"></div>
-        </div>
-
+        <div class="book-spine"><div class="spine-foil-line rainbow-foil-edge"></div></div>
         <div class="relative z-10 text-center pl-4 pt-5">
           <div class="font-cinzel text-[10px] tracking-[0.3em] text-[#e6c86e]/85 uppercase">Sage Tower Grimoire</div>
         </div>
-
         <div class="relative z-10 pl-4 flex items-center justify-center my-auto">
-          <svg class="w-56 h-56 sm:w-64 sm:h-64 drop-shadow-[0_0_16px_rgba(212,175,55,0.28)]" viewBox="0 0 260 260">
-            <defs>
-              <linearGradient id="sunGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#e6c86e" />
-                <stop offset="50%" stop-color="#d4af37" />
-                <stop offset="100%" stop-color="#a88322" />
-              </linearGradient>
-              <linearGradient id="prismRing" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#e6c86e" />
-                <stop offset="35%" stop-color="#6ee7b7" />
-                <stop offset="68%" stop-color="#93c5fd" />
-                <stop offset="100%" stop-color="#e6c86e" />
-              </linearGradient>
-            </defs>
-
-            <polygon points="130,8 252,130 130,252 8,130" fill="rgba(7,25,19,0.75)" stroke="url(#sunGold)" stroke-width="2.2" />
-            <polygon points="130,20 240,130 130,240 20,130" fill="none" stroke="url(#prismRing)" stroke-width="1" opacity="0.85" />
-
+          <svg class="w-56 h-56 drop-shadow-[0_0_16px_rgba(212,175,55,0.28)]" viewBox="0 0 260 260">
+            <polygon points="130,8 252,130 130,252 8,130" fill="rgba(7,25,19,0.75)" stroke="#d4af37" stroke-width="2.2" />
             <g class="spin-slow">
-              <circle cx="130" cy="130" r="82" fill="none" stroke="url(#sunGold)" stroke-width="1.2" stroke-dasharray="6 4" />
-              <circle cx="130" cy="130" r="72" fill="none" stroke="url(#prismRing)" stroke-width="1" opacity="0.7" />
-              <circle cx="130" cy="48" r="3" fill="#e6c86e" />
-              <circle cx="130" cy="212" r="3" fill="#e6c86e" />
-              <circle cx="48" cy="130" r="3" fill="#e6c86e" />
-              <circle cx="212" cy="130" r="3" fill="#e6c86e" />
-              <circle cx="72" cy="72" r="2.2" fill="#a7f3d0" />
-              <circle cx="188" cy="72" r="2.2" fill="#bae6fd" />
-              <circle cx="72" cy="188" r="2.2" fill="#ddd6fe" />
-              <circle cx="188" cy="188" r="2.2" fill="#fde68a" />
+              <circle cx="130" cy="130" r="82" fill="none" stroke="#e6c86e" stroke-width="1.2" stroke-dasharray="6 4" />
+              <circle cx="130" cy="48" r="3" fill="#e6c86e" /><circle cx="130" cy="212" r="3" fill="#e6c86e" />
+              <circle cx="48" cy="130" r="3" fill="#e6c86e" /><circle cx="212" cy="130" r="3" fill="#e6c86e" />
             </g>
-
             <g class="spin-reverse">
-              <polygon points="130,72 180,159 80,159" fill="none" stroke="url(#sunGold)" stroke-width="1.1" opacity="0.85" />
-              <polygon points="130,188 180,101 80,101" fill="none" stroke="url(#sunGold)" stroke-width="1.1" opacity="0.85" />
+              <polygon points="130,72 180,159 80,159" fill="none" stroke="#d4af37" stroke-width="1.1" />
+              <polygon points="130,188 180,101 80,101" fill="none" stroke="#d4af37" stroke-width="1.1" />
             </g>
-
-            <circle cx="130" cy="130" r="28" fill="rgba(212,175,55,0.12)" stroke="url(#sunGold)" stroke-width="2" />
-            <circle cx="130" cy="130" r="14" fill="url(#sunGold)" />
-            <path d="M126 33 A7 7 0 1 0 135 41 A5.5 5.5 0 1 1 126 33 Z" fill="#e6c86e" />
-            <path d="M134 227 A7 7 0 1 0 125 219 A5.5 5.5 0 1 1 134 227 Z" fill="#e6c86e" />
-            <g stroke="url(#sunGold)" stroke-width="1.6" stroke-linecap="round">
-              <line x1="130" y1="88" x2="130" y2="98" />
-              <line x1="130" y1="162" x2="130" y2="172" />
-              <line x1="88" y1="130" x2="98" y2="130" />
-              <line x1="162" y1="130" x2="172" y2="130" />
-              <line x1="100" y1="100" x2="107" y2="107" />
-              <line x1="153" y1="153" x2="160" y2="160" />
-              <line x1="160" y1="100" x2="153" y2="107" />
-              <line x1="107" y1="153" x2="100" y2="160" />
-            </g>
+            <circle cx="130" cy="130" r="26" fill="rgba(212,175,55,0.14)" stroke="#e6c86e" stroke-width="2" />
+            <circle cx="130" cy="130" r="12" fill="#e6c86e" />
           </svg>
         </div>
-
-        <div class="relative z-10 pl-4 w-full text-center flex flex-col items-center pb-6">
-          <div class="w-full max-w-[260px] py-2.5 px-4 rounded-lg border border-[#d4af37]/80 bg-[#071913]/85 shadow-inner">
-            <h1 class="font-title text-xl sm:text-2xl font-bold tracking-wide rainbow-foil-text">
-              สุริยันแห่งเงินตรา
-            </h1>
+        <div class="relative z-10 pl-4 w-full text-center flex flex-col items-center pb-6 gap-2">
+          <div class="w-full max-w-[260px] py-2.5 px-4 rounded-lg border border-[#d4af37]/80 bg-[#071913]/85">
+            <h1 class="font-title text-xl sm:text-2xl font-bold tracking-wide rainbow-foil-text">สุริยันแห่งเงินตรา</h1>
           </div>
-          <div class="mt-3 text-[11px] text-[#e6c86e]/65 tracking-wider font-mono-num">
-            ← ปัดซ้ายเพื่อเปิดหน้า
-          </div>
+          <button id="installPwaBtn" class="hidden gold-btn px-4 py-1.5 text-xs font-semibold">ติดตั้งแอปลงมือถือ</button>
+          <div class="text-[11px] text-[#e6c86e]/65 tracking-wider font-mono-num">← ปัดซ้ายเพื่อเปิดหน้า</div>
         </div>
       </div>
     </section>
 
-    <!-- =====================================
-         หน้า 2: แท่นอัปสลิป & ตั้งโควตา
-    ====================================== -->
+    <!-- หน้า 2: แท่นอัปสลิป (Hybrid QR + OCR) & ตั้งโควตา -->
     <section class="ebook-page" data-page="1">
       <div class="grimoire-panel p-4 sm:p-6 flex flex-col gap-4 my-auto">
         <div class="flex items-center justify-between border-b border-[#d4af37]/25 pb-3">
@@ -425,74 +165,50 @@
             <div class="font-mono-num text-[10px] text-[#e6c86e]/70 uppercase tracking-widest">Page 2 / 3</div>
             <h2 class="font-title text-lg sm:text-xl font-bold text-[#e6c86e]">แท่นอัปสลิป &amp; ตั้งโควตา</h2>
           </div>
-          <span class="text-[11px] text-emerald-200/65">ปัดขวา: ปก • ปัดซ้าย: สรุป</span>
+          <span class="text-[11px] text-emerald-200/65">Hybrid QR + OCR</span>
         </div>
 
         <input id="slipInput" type="file" accept="image/*" multiple class="hidden" />
-        <div id="slipDropZone" class="no-swipe slip-dropzone p-6 flex flex-col items-center justify-center text-center" role="button" tabindex="0">
-          <div class="w-12 h-12 rounded-full border border-[#d4af37]/65 bg-[#0f3b2e] flex items-center justify-center mb-2.5">
-            <svg class="w-6 h-6 text-[#e6c86e]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-            </svg>
-          </div>
-          <div id="dropTitle" class="font-title text-sm sm:text-base font-semibold text-[#e6c86e]">
-            แตะเลือกสลิปหลายใบ หรือลากรูปมาวาง
-          </div>
-          <div class="text-xs text-emerald-100/70 mt-1">
-            สแกน <span class="text-[#e6c86e]">QR Code (jsQR)</span> ในเครื่อง เพื่อกันบันทึกสลิปซ้ำ
-          </div>
+        <div id="slipDropZone" class="no-swipe slip-dropzone p-5 flex flex-col items-center justify-center text-center" role="button" tabindex="0">
+          <div id="dropTitle" class="font-title text-sm sm:text-base font-semibold text-[#e6c86e]">แตะเลือกสลิปหลายใบ หรือลากรูปมาวาง</div>
+          <div id="ocrProgressText" class="text-xs text-emerald-100/70 mt-1">สแกน QR + ครอปโซนบน/ล่างอ่าน OCR ในเครื่อง (กันซ้ำ 2 ชั้น)</div>
         </div>
 
         <div id="pendingSection" class="no-swipe hidden rounded-xl border border-[#d4af37]/30 bg-[#071913]/80 p-3 flex flex-col gap-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-[#e6c86e]">ตรวจทานยอดเงินก่อนบันทึก (<span id="pendingCount">0</span> ใบ)</span>
+            <span class="text-xs font-semibold text-[#e6c86e]">ตรวจทานก่อนบันทึก (<span id="pendingCount">0</span> ใบ)</span>
             <button id="clearPendingBtn" class="text-[11px] text-[#e08a2d] hover:underline">ล้างคิว</button>
           </div>
-          <div id="pendingList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
-          <button id="savePendingBtn" class="gold-btn-solid w-full py-2 text-xs sm:text-sm">
-            บันทึกทั้งหมดเข้าสมุดบัญชี
-          </button>
+          <div id="pendingList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+          <button id="savePendingBtn" class="gold-btn-solid w-full py-2 text-xs sm:text-sm">บันทึกทั้งหมดเข้าสมุดบัญชี</button>
         </div>
 
-        <div class="no-swipe rounded-xl border border-[#d4af37]/25 bg-[#071913]/65 p-3.5">
-          <div class="text-xs font-semibold text-[#e6c86e] mb-2">บันทึกรายการด้วยมือ</div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div class="no-swipe rounded-xl border border-[#d4af37]/25 bg-[#071913]/65 p-3.5 space-y-2">
+          <div class="text-xs font-semibold text-[#e6c86e]">บันทึกรายการด้วยมือ</div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
             <input id="manualAmount" type="number" step="0.01" min="0" placeholder="จำนวนเงิน (฿)" class="emerald-input font-mono-num text-xs" />
             <input id="manualNote" type="text" placeholder="หมวดหมู่ / หมายเหตุ" class="emerald-input text-xs" />
-            <button id="addManualBtn" class="gold-btn-solid py-2 px-3 text-xs">
-              + บันทึกรายการ
-            </button>
+            <select id="manualFlow" class="emerald-input text-xs">
+              <option value="expense">รายจ่าย (กินโควตา)</option>
+              <option value="income_wallet">โอนเข้า/เติมแยก (ไม่กินโควตา)</option>
+            </select>
+            <button id="addManualBtn" class="gold-btn-solid py-2 px-3 text-xs">+ บันทึก</button>
           </div>
         </div>
 
         <div class="no-swipe rounded-xl border border-[#d4af37]/25 bg-[#071913]/65 p-4 space-y-3">
           <div class="text-xs sm:text-sm font-semibold text-[#e6c86e]">ตั้งโควตาการใช้จ่าย</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div>
-              <label class="block text-[11px] text-emerald-100/70 mb-1">รายวัน (฿)</label>
-              <input id="qDaily" type="number" min="1" step="10" class="emerald-input font-mono-num text-xs" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-emerald-100/70 mb-1">รายเดือน (฿)</label>
-              <input id="qMonthly" type="number" min="1" step="100" class="emerald-input font-mono-num text-xs" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-emerald-100/70 mb-1">รายปี (฿)</label>
-              <input id="qYearly" type="number" min="1" step="500" class="emerald-input font-mono-num text-xs" />
-            </div>
+            <div><label class="block text-[11px] text-emerald-100/70 mb-1">รายวัน (฿)</label><input id="qDaily" type="number" min="1" step="10" class="emerald-input font-mono-num text-xs" /></div>
+            <div><label class="block text-[11px] text-emerald-100/70 mb-1">รายเดือน (฿)</label><input id="qMonthly" type="number" min="1" step="100" class="emerald-input font-mono-num text-xs" /></div>
+            <div><label class="block text-[11px] text-emerald-100/70 mb-1">รายปี (฿)</label><input id="qYearly" type="number" min="1" step="500" class="emerald-input font-mono-num text-xs" /></div>
           </div>
-          <div class="flex justify-end">
-            <button id="saveQuotaBtn" class="gold-btn px-4 py-1.5 text-xs font-semibold">
-              บันทึกโควตา
-            </button>
-          </div>
+          <div class="flex justify-end"><button id="saveQuotaBtn" class="gold-btn px-4 py-1.5 text-xs font-semibold">บันทึกโควตา</button></div>
         </div>
       </div>
     </section>
 
-    <!-- =====================================
-         หน้า 3: ยอดสรุป & สถิติ 4 ช่วงเวลา
-    ====================================== -->
+    <!-- หน้า 3: ยอดสรุป & สถิติ + กราฟโควตาแนวนอน 3 แถว -->
     <section class="ebook-page" data-page="2">
       <div class="grimoire-panel p-4 sm:p-6 flex flex-col gap-4 my-auto">
         <div class="flex items-start justify-between gap-2 border-b border-[#d4af37]/25 pb-3">
@@ -501,62 +217,65 @@
             <h2 class="font-title text-lg sm:text-xl font-bold text-[#e6c86e]">ยอดสรุป &amp; สถิติ</h2>
             <div id="sheetsStatusBadge" class="text-[11px] text-emerald-200/65 mt-0.5">Sheets: ยังไม่ได้เชื่อมต่อ (เก็บในเครื่อง)</div>
           </div>
-          <div class="flex items-center gap-2">
-            <button id="oauthBtn" class="gold-btn p-2" title="เชื่อม Google Sheets ส่วนตัว (OAuth)" aria-label="เชื่อม Google Sheets ส่วนตัว">
-              <svg class="w-4 h-4 text-[#e6c86e]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
-              </svg>
-            </button>
-            <button id="syncSheetBtn" class="gold-btn px-2.5 py-1.5 text-[11px]" title="ซิงก์ข้อมูลกับ Google Sheets">
-              ซิงก์
-            </button>
-            <button id="exportCsvBtn" class="gold-btn px-2.5 py-1.5 text-[11px]">
-              CSV
-            </button>
+          <div class="flex items-center gap-1.5 flex-wrap justify-end">
+            <button id="oauthBtn" class="gold-btn p-2" title="เชื่อม Google Sheets (OAuth)">☁</button>
+            <button id="syncSheetBtn" class="gold-btn px-2.5 py-1.5 text-[11px]">ซิงก์</button>
+            <button id="exportCsvBtn" class="gold-btn px-2.5 py-1.5 text-[11px]">CSV</button>
+            <button id="genIconsBtn" class="gold-btn px-2.5 py-1.5 text-[11px]" title="ดาวน์โหลด icon-192.png และ icon-512.png">PNG ไอคอน</button>
           </div>
         </div>
 
-        <!-- กล่องตั้งค่า Spreadsheet ID สำหรับ Google Sheets ส่วนตัว -->
-        <div id="sheetsConfigBox" class="no-swipe rounded-xl border border-[#d4af37]/25 bg-[#071913]/75 p-3 space-y-2">
+        <div class="no-swipe rounded-xl border border-[#d4af37]/25 bg-[#071913]/75 p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <label for="sheetIdInput" class="text-[11px] font-semibold text-[#e6c86e]">Google Spreadsheet ID (หรือวางลิงก์ชีต)</label>
+            <label for="sheetIdInput" class="text-[11px] font-semibold text-[#e6c86e]">Google Spreadsheet ID (หรือลิงก์ชีต)</label>
             <button id="saveSheetIdBtn" class="gold-btn px-2.5 py-1 text-[11px]">บันทึกชีต</button>
           </div>
-          <input id="sheetIdInput" type="text" placeholder="เช่น 1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms" class="emerald-input font-mono-num text-xs py-1.5" />
-          <div class="text-[10px] text-emerald-100/60">
-            ระบบจะใช้แท็บ <span class="font-mono-num text-[#e6c86e]">Transactions</span> (A:F) และ <span class="font-mono-num text-[#e6c86e]">Config</span> (A:B) อัตโนมัติ
-          </div>
+          <input id="sheetIdInput" type="text" placeholder="วาง Spreadsheet ID หรือ URL" class="emerald-input font-mono-num text-xs py-1.5" />
         </div>
 
-        <!-- นับถอยหลังตัดรอบวันใหม่ 23:59:59 น. -->
         <div class="flex items-center justify-between bg-[#071913]/85 border border-[#d4af37]/30 rounded-xl px-4 py-2.5">
           <div class="text-xs text-emerald-100/75">ตัดรอบวันใหม่เวลา 23:59:59 น.</div>
-          <div id="countdownClock" class="font-mono-num text-sm sm:text-base font-bold text-[#e6c86e] tracking-wider">--:--:--</div>
+          <div id="countdownClock" class="font-mono-num text-sm sm:text-base font-bold text-[#e6c86e]">--:--:--</div>
         </div>
 
-        <!-- ยอดสรุปประจำวัน + หลอดงบคงเหลือ -->
-        <div class="rounded-xl border border-[#d4af37]/30 bg-[#071913]/85 p-4">
-          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-            <div>
-              <div class="text-xs text-emerald-100/75">ยอดใช้จ่ายวันนี้</div>
-              <div class="flex items-baseline gap-1.5">
-                <span class="text-[#d4af37] text-base">฿</span>
-                <span id="todaySpentEl" class="font-mono-num text-3xl sm:text-4xl font-bold text-[#e6c86e]">0.00</span>
-              </div>
-            </div>
-            <div class="text-right text-xs">
-              <div class="text-emerald-100/65">โควตาวันนี้: <span id="todayQuotaText" class="font-mono-num text-[#e6c86e]">฿500</span></div>
-              <div id="quotaStatusText" class="font-semibold text-emerald-300 mt-0.5">อยู่ในเกณฑ์ปลอดภัย (0%)</div>
-            </div>
+        <!-- กราฟโควตาแนวนอน 3 แถว: รายวัน / รายเดือน / รายปี -->
+        <div class="rounded-xl border border-[#d4af37]/30 bg-[#071913]/85 p-4 space-y-3.5">
+          <div class="flex items-baseline justify-between">
+            <div class="text-xs text-emerald-100/75">ภาพรวมโควตา (นับเฉพาะรายจ่าย)</div>
+            <div class="font-mono-num text-xl font-bold text-[#e6c86e]">฿<span id="todaySpentEl">0.00</span> <span class="text-[11px] font-normal text-emerald-200/70">วันนี้</span></div>
           </div>
 
-          <div class="w-full h-3.5 rounded-full bg-[#040f0b] border border-[#d4af37]/30 overflow-hidden p-0.5">
-            <div id="manaGauge" class="h-full rounded-full transition-all duration-500" style="width:0%; background: linear-gradient(90deg, #10b981, #d4af37);"></div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-emerald-300 font-semibold">รายวัน</span>
+              <span id="barDailyLabel" class="font-mono-num text-[#e6c86e]">฿0 / ฿500 (0%)</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-[#040f0b] border border-[#d4af37]/25 overflow-hidden">
+              <div id="barDailyFill" class="h-full rounded-full transition-all duration-500" style="width:0%"></div>
+            </div>
+            <div id="barDailySub" class="text-[10px] text-emerald-100/65 text-right font-mono-num">คงเหลือ ฿500.00</div>
           </div>
-          <div class="flex justify-between text-[11px] text-emerald-100/65 mt-1.5 font-mono-num">
-            <span>0%</span>
-            <span id="remainingText" class="text-[#e6c86e]">คงเหลือ ฿500.00</span>
-            <span>100%</span>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-[#e6c86e] font-semibold">รายเดือน</span>
+              <span id="barMonthlyLabel" class="font-mono-num text-[#e6c86e]">฿0 / ฿15,000 (0%)</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-[#040f0b] border border-[#d4af37]/25 overflow-hidden">
+              <div id="barMonthlyFill" class="h-full rounded-full transition-all duration-500" style="width:0%"></div>
+            </div>
+            <div id="barMonthlySub" class="text-[10px] text-emerald-100/65 text-right font-mono-num">คงเหลือ ฿15,000.00</div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-teal-300 font-semibold">รายปี</span>
+              <span id="barYearlyLabel" class="font-mono-num text-[#e6c86e]">฿0 / ฿180,000 (0%)</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-[#040f0b] border border-[#d4af37]/25 overflow-hidden">
+              <div id="barYearlyFill" class="h-full rounded-full transition-all duration-500" style="width:0%"></div>
+            </div>
+            <div id="barYearlySub" class="text-[10px] text-emerald-100/65 text-right font-mono-num">คงเหลือ ฿180,000.00</div>
           </div>
         </div>
 
@@ -564,27 +283,26 @@
         <div class="grid grid-cols-2 gap-3">
           <div class="rounded-xl border border-[#d4af37]/22 bg-[#071913]/75 p-3">
             <div class="text-[11px] text-emerald-300 font-semibold">รายวัน</div>
-            <div class="font-mono-num text-lg sm:text-xl font-bold text-[#f4efe1] mt-0.5">฿<span id="statDaily">0</span></div>
+            <div class="font-mono-num text-lg font-bold">฿<span id="statDaily">0</span></div>
             <div class="text-[10px] text-emerald-100/60"><span id="statDailyPct">0</span>% ของโควตา</div>
           </div>
           <div class="rounded-xl border border-[#d4af37]/22 bg-[#071913]/75 p-3">
             <div class="text-[11px] text-[#e6c86e] font-semibold">รายสัปดาห์ (7 วัน)</div>
-            <div class="font-mono-num text-lg sm:text-xl font-bold text-[#f4efe1] mt-0.5">฿<span id="statWeekly">0</span></div>
+            <div class="font-mono-num text-lg font-bold">฿<span id="statWeekly">0</span></div>
             <div class="text-[10px] text-emerald-100/60"><span id="statWeeklyCnt">0</span> รายการ</div>
           </div>
           <div class="rounded-xl border border-[#d4af37]/22 bg-[#071913]/75 p-3">
             <div class="text-[11px] text-[#e08a2d] font-semibold">รายเดือน</div>
-            <div class="font-mono-num text-lg sm:text-xl font-bold text-[#f4efe1] mt-0.5">฿<span id="statMonthly">0</span></div>
+            <div class="font-mono-num text-lg font-bold">฿<span id="statMonthly">0</span></div>
             <div class="text-[10px] text-emerald-100/60"><span id="statMonthlyPct">0</span>% ของโควตา</div>
           </div>
           <div class="rounded-xl border border-[#d4af37]/22 bg-[#071913]/75 p-3">
             <div class="text-[11px] text-teal-300 font-semibold">รายปี</div>
-            <div class="font-mono-num text-lg sm:text-xl font-bold text-[#f4efe1] mt-0.5">฿<span id="statYearly">0</span></div>
+            <div class="font-mono-num text-lg font-bold">฿<span id="statYearly">0</span></div>
             <div class="text-[10px] text-emerald-100/60"><span id="statYearlyPct">0</span>% ของโควตา</div>
           </div>
         </div>
 
-        <!-- ประวัติสลิปล่าสุด -->
         <div class="no-swipe flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-xs sm:text-sm font-semibold text-[#e6c86e]">ประวัติสลิปล่าสุด</h3>
@@ -599,23 +317,20 @@
     </section>
   </div>
 
-  <!-- ตัวบอกตำแหน่งหน้า (1 · 2 · 3) -->
   <nav class="page-dots" aria-label="ตัวบอกตำแหน่งหน้า">
-    <button class="page-dot active" data-goto="0" aria-label="ไปหน้า 1 หน้าปก">1</button>
-    <span class="page-dot-sep">·</span>
-    <button class="page-dot" data-goto="1" aria-label="ไปหน้า 2 อัปสลิปและโควตา">2</button>
-    <span class="page-dot-sep">·</span>
-    <button class="page-dot" data-goto="2" aria-label="ไปหน้า 3 ยอดสรุปและสถิติ">3</button>
+    <button class="page-dot active" data-goto="0">1</button>
+    <span>·</span>
+    <button class="page-dot" data-goto="1">2</button>
+    <span>·</span>
+    <button class="page-dot" data-goto="2">3</button>
   </nav>
 
-  <!-- Canvas ลับสำหรับสแกน QR -->
   <canvas id="qrCanvas" class="hidden"></canvas>
 
   <script>
-    const KEY_TX = 'sun_currency_tx_v1';
-    const KEY_QUOTA = 'sun_currency_quota_v1';
+    const KEY_TX = 'sun_currency_tx_v2';
+    const KEY_QUOTA = 'sun_currency_quota_v2';
     const KEY_SHEET_ID = 'sun_currency_sheet_id_v1';
-
     const GOOGLE_CLIENT_ID = '245027652873-85bo1fqvsr4vgo6ka46qfutk5qbb7ddn.apps.googleusercontent.com';
     const SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 
@@ -623,251 +338,192 @@
     let quotas = { daily: 500, monthly: 15000, yearly: 180000 };
     let pendingSlips = [];
     let currentPage = 0;
-
     let googleAccessToken = null;
     let tokenClient = null;
     let spreadsheetId = '';
+    let deferredInstallPrompt = null;
+    let ocrWorker = null;
 
-    function extractSpreadsheetId(input) {
-      const val = String(input || '').trim();
-      const match = val.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-      return match ? match[1] : val;
-    }
-
-    function updateSheetsStatus(msg, isConnected = false) {
-      const el = document.getElementById('sheetsStatusBadge');
-      if (!el) return;
+    function toast(msg, tone = 'gold') {
+      const area = document.getElementById('toastArea');
+      const cls = { gold: 'border-[#d4af37] text-[#e6c86e]', amber: 'border-[#e08a2d] text-[#f5cba7]', red: 'border-[#b84336] text-[#f5b7b1]', emerald: 'border-emerald-400 text-emerald-200' };
+      const el = document.createElement('div');
+      el.className = `bg-[#071913]/95 border px-3.5 py-2 rounded-xl text-xs shadow-xl ${cls[tone] || cls.gold}`;
       el.textContent = msg;
-      el.className = isConnected
-        ? 'text-[11px] text-emerald-300 mt-0.5'
-        : 'text-[11px] text-emerald-200/65 mt-0.5';
-    }
-
-    function initGoogleAuth() {
-      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) return;
-      if (tokenClient) return;
-      tokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: GOOGLE_CLIENT_ID,
-        scope: SHEETS_SCOPE,
-        callback: async (resp) => {
-          if (resp && resp.access_token) {
-            googleAccessToken = resp.access_token;
-            updateSheetsStatus('Sheets: เชื่อมต่อ OAuth แล้ว', true);
-            toast('เชื่อมต่อบัญชี Google สำเร็จแล้วค่ะ', 'emerald');
-            if (spreadsheetId) {
-              await syncWithGoogleSheets();
-            } else {
-              toast('กรุณากรอก Spreadsheet ID แล้วกด "ซิงก์"', 'gold');
-            }
-          } else {
-            toast('ไม่ได้รับสิทธิ์การเชื่อมต่อ Google', 'amber');
-          }
-        }
-      });
-    }
-
-    function requestGoogleAuth() {
-      initGoogleAuth();
-      if (!tokenClient) {
-        toast('กำลังโหลด Google OAuth กรุณาลองอีกครั้ง', 'amber');
-        return;
-      }
-      tokenClient.requestAccessToken({ prompt: googleAccessToken ? '' : 'consent' });
-    }
-
-    async function sheetsRequest(path, options = {}) {
-      if (!googleAccessToken) {
-        requestGoogleAuth();
-        throw new Error('ยังไม่ได้เชื่อมต่อ Google OAuth');
-      }
-      const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}${path}`, {
-        ...options,
-        headers: {
-          'Authorization': `Bearer ${googleAccessToken}`,
-          'Content-Type': 'application/json',
-          ...(options.headers || {})
-        }
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`Sheets API (${res.status}): ${errText}`);
-      }
-      return res.json();
-    }
-
-    async function ensureSheetTabs() {
-      const meta = await sheetsRequest('?fields=sheets.properties.title');
-      const existing = new Set((meta.sheets || []).map((s) => s.properties.title));
-      const requests = [];
-      if (!existing.has('Transactions')) requests.push({ addSheet: { properties: { title: 'Transactions' } } });
-      if (!existing.has('Config')) requests.push({ addSheet: { properties: { title: 'Config' } } });
-      if (requests.length) {
-        await sheetsRequest(':batchUpdate', {
-          method: 'POST',
-          body: JSON.stringify({ requests })
-        });
-      }
-      // ใส่หัวตารางถ้ายังว่าง
-      const headerRes = await sheetsRequest('/values/Transactions!A1:F1');
-      if (!headerRes.values || !headerRes.values.length) {
-        await sheetsRequest('/values/Transactions!A1:F1?valueInputOption=USER_ENTERED', {
-          method: 'PUT',
-          body: JSON.stringify({ values: [['id', 'date', 'amount', 'note', 'ref_id', 'has_qr']] })
-        });
-      }
-    }
-
-    async function syncWithGoogleSheets() {
-      if (!spreadsheetId) {
-        toast('กรุณากรอก Spreadsheet ID ก่อนซิงก์', 'amber');
-        return;
-      }
-      if (!googleAccessToken) {
-        requestGoogleAuth();
-        return;
-      }
-      try {
-        updateSheetsStatus('Sheets: กำลังซิงก์...', true);
-        await ensureSheetTabs();
-
-        // ดึงรายการเดิมจากชีต
-        const dataRes = await sheetsRequest('/values/Transactions!A2:F');
-        const sheetRows = dataRes.values || [];
-        const byRef = new Map();
-
-        for (const r of sheetRows) {
-          const tx = {
-            id: r[0] || `sh-${Math.random().toString(36).slice(2, 8)}`,
-            date: r[1] || todayISO(),
-            amount: Number(r[2]) || 0,
-            note: r[3] || 'รายการใช้จ่าย',
-            refId: r[4] || '',
-            hasQr: String(r[5] || '').toLowerCase() === 'yes' || r[5] === true
-          };
-          if (tx.refId) byRef.set(tx.refId, tx);
-        }
-
-        // รวมรายการจากเครื่อง (กันซ้ำด้วย refId)
-        const newRowsToAppend = [];
-        for (const tx of transactions) {
-          if (!tx.refId || !byRef.has(tx.refId)) {
-            if (tx.refId) byRef.set(tx.refId, tx);
-            newRowsToAppend.push([tx.id, tx.date, tx.amount, tx.note, tx.refId, tx.hasQr ? 'yes' : 'no']);
-          }
-        }
-
-        if (newRowsToAppend.length) {
-          await sheetsRequest('/values/Transactions!A:F:append?valueInputOption=USER_ENTERED', {
-            method: 'POST',
-            body: JSON.stringify({ values: newRowsToAppend })
-          });
-        }
-
-        // อัปเดตโควตาลง Config
-        await sheetsRequest('/values/Config!A1:B4?valueInputOption=USER_ENTERED', {
-          method: 'PUT',
-          body: JSON.stringify({
-            values: [
-              ['key', 'value'],
-              ['daily_quota', quotas.daily],
-              ['monthly_quota', quotas.monthly],
-              ['yearly_quota', quotas.yearly]
-            ]
-          })
-        });
-
-        transactions = Array.from(byRef.values()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-        saveState();
-        renderStats();
-        updateSheetsStatus(`Sheets: ซิงก์แล้ว (${transactions.length} รายการ)`, true);
-        toast(`ซิงก์ Google Sheets สำเร็จ (+${newRowsToAppend.length} แถวใหม่)`, 'emerald');
-      } catch (err) {
-        console.error(err);
-        updateSheetsStatus('Sheets: ซิงก์ไม่สำเร็จ', false);
-        toast('ซิงก์ชีตไม่สำเร็จ ตรวจสอบสิทธิ์แชร์ชีตหรือ Client ID', 'red');
-      }
-    }
-
-    function goToPage(index) {
-      currentPage = Math.max(0, Math.min(2, index));
-      const track = document.getElementById('ebookTrack');
-      track.classList.remove('dragging');
-      track.style.transform = `translateX(-${currentPage * 100}vw)`;
-
-      document.querySelectorAll('.page-dot').forEach((dot) => {
-        const p = Number(dot.getAttribute('data-goto'));
-        dot.classList.toggle('active', p === currentPage);
-      });
+      area.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 260); }, 2800);
     }
 
     function todayISO() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
-
     function offsetISO(daysAgo) {
-      const d = new Date();
-      d.setDate(d.getDate() - daysAgo);
+      const d = new Date(); d.setDate(d.getDate() - daysAgo);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
+    function fmtMoney(n) { return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function fmtCompact(n) { return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
 
-    function fmtMoney(n) {
-      return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function normalizeAmbiguous(str) {
+      return String(str || '').trim().replace(/[O]/g, '0').replace(/[I]/g, '1').replace(/[S]/g, '5').replace(/[B]/g, '8');
     }
 
-    function fmtCompact(n) {
-      return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    function thaiMonthToNum(m) {
+      const map = { 'ม.ค.': '01', 'ก.พ.': '02', 'มี.ค.': '03', 'เม.ย.': '04', 'พ.ค.': '05', 'มิ.ย.': '06', 'ก.ค.': '07', 'ส.ค.': '08', 'ก.ย.': '09', 'ต.ค.': '10', 'พ.ย.': '11', 'ธ.ค.': '12' };
+      return map[m] || null;
     }
 
-    function toast(msg, tone = 'gold') {
-      const area = document.getElementById('toastArea');
-      const toneClass = {
-        gold: 'border-[#d4af37] text-[#e6c86e]',
-        amber: 'border-[#e08a2d] text-[#f5cba7]',
-        red: 'border-[#b84336] text-[#f5b7b1]',
-        emerald: 'border-emerald-400 text-emerald-200'
+    function parseSlipText(text) {
+      const raw = String(text || '');
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+      // แปลงวันที่ พ.ศ. -> ค.ศ.
+      let dateISO = todayISO();
+      let timeStr = '';
+      const dm = raw.match(/(\d{1,2})\s*(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s*(\d{4})(?:\s*[-–]\s*(\d{1,2}:\d{2}))?/);
+      if (dm) {
+        const mm = thaiMonthToNum(dm[2]);
+        let yy = Number(dm[3]);
+        if (yy > 2400) yy -= 543;
+        if (mm) dateISO = `${yy}-${mm}-${String(dm[1]).padStart(2, '0')}`;
+        if (dm[4]) timeStr = dm[4];
+      }
+
+      // ดึงรหัสอ้างอิง (กันเลขบัญชี/เบอร์โทร/รหัสร้านค้า)
+      let refId = '';
+      const refMatch = raw.match(/(?:รหัสอ้างอิง|Ref\.?|Reference)[:\s]*([A-Za-z0-9]{10,32})/i);
+      if (refMatch) refId = refMatch[1].trim();
+
+      // ดึงยอดเงินจากบรรทัด "จำนวนเงิน" หรือเลขหน้า "บาท" โดยกัน "ค่าธรรมเนียม"
+      let amount = '';
+      for (const line of lines) {
+        if (/ค่าธรรมเนียม|fee/i.test(line)) continue;
+        if (/จำนวนเงิน/.test(line)) {
+          const m = line.match(/(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})|\d+\.\d{1,2})/);
+          if (m) { amount = m[1].replace(/,/g, ''); break; }
+        }
+      }
+      if (!amount) {
+        for (const line of lines) {
+          if (/ค่าธรรมเนียม|fee/i.test(line)) continue;
+          const m = line.match(/(\d{1,3}(?:,\d{3})*(?:\.\d{1,2}))\s*บาท/);
+          if (m) { amount = m[1].replace(/,/g, ''); break; }
+        }
+      }
+      if (amount) amount = normalizeAmbiguous(amount);
+
+      // ดึงชื่อผู้รับ/ปลายทางสำหรับหมายเหตุ
+      let note = '';
+      for (let i = 0; i < lines.length; i++) {
+        if (/ไปยัง|เติมเงินพร้อมเพย์|ทรูมันนี่|K Plus/i.test(lines[i])) {
+          note = lines[i + 1] && !/^\(?0?\d{8,}\)?$/.test(lines[i + 1]) ? lines[i + 1] : lines[i];
+          break;
+        }
+      }
+      const flow = /เติมเงิน|โอนเข้า|รับเงิน/i.test(raw) && !/จ่ายบิล|ชำระเงิน/i.test(raw) ? 'income_wallet' : 'expense';
+      return { refId, amount, note, dateISO, timeStr, flow };
+    }
+
+    function cropDataUrl(img, sx, sy, sw, sh, maxW = 900) {
+      const c = document.getElementById('qrCanvas');
+      const ctx = c.getContext('2d');
+      const r = Math.min(1, maxW / sw);
+      c.width = Math.round(sw * r);
+      c.height = Math.round(sh * r);
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.82);
+    }
+
+    async function ensureOcrWorker() {
+      if (!window.Tesseract) return null;
+      if (!ocrWorker) {
+        ocrWorker = await Tesseract.createWorker('tha+eng');
+      }
+      return ocrWorker;
+    }
+
+    async function quickHash(dataUrl) {
+      const buf = new TextEncoder().encode(dataUrl.slice(0, 12000) + dataUrl.length);
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(digest)).slice(0, 6).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function scanSlipHybrid(file, index) {
+      const dataUrl = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.readAsDataURL(file);
+      });
+      const img = await new Promise((resolve) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.src = dataUrl;
+      });
+
+      // 1) jsQR
+      const c = document.getElementById('qrCanvas');
+      const ctx = c.getContext('2d');
+      const maxDim = 960;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      let qrText = '';
+      if (typeof jsQR === 'function') {
+        const code = jsQR(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+        if (code && code.data) qrText = code.data.trim();
+      }
+
+      // 2) OCR เฉพาะโซนบน (ref) และโซนล่าง (amount/date)
+      let parsed = { refId: '', amount: '', note: '', dateISO: todayISO(), timeStr: '', flow: 'expense' };
+      try {
+        const worker = await ensureOcrWorker();
+        if (worker) {
+          const topCrop = cropDataUrl(img, 0, 0, img.width, Math.round(img.height * 0.42));
+          const botCrop = cropDataUrl(img, 0, Math.round(img.height * 0.42), img.width, Math.round(img.height * 0.58));
+          const [rTop, rBot] = await Promise.all([worker.recognize(topCrop), worker.recognize(botCrop)]);
+          parsed = parseSlipText(`${rTop.data.text}\n${rBot.data.text}`);
+        }
+      } catch (e) { console.warn('OCR fallback:', e); }
+
+      const h = await quickHash(dataUrl);
+      const refId = (qrText || parsed.refId || `IMG-${h}-${index}`).slice(0, 36);
+      const dupKey = `${parsed.dateISO}|${parsed.timeStr}|${parsed.amount}`;
+
+      // สร้างรูปย่อในคิว (ไม่เก็บ Base64 เต็มถาวร)
+      const thumb = cropDataUrl(img, 0, 0, img.width, img.height, 240);
+      return {
+        id: `p-${Date.now()}-${index}`,
+        fileName: file.name,
+        thumb,
+        date: parsed.dateISO,
+        timeStr: parsed.timeStr,
+        amount: parsed.amount,
+        note: parsed.note || file.name.replace(/\.[^/.]+$/, ''),
+        flow: parsed.flow,
+        refId,
+        dupKey,
+        hasQr: Boolean(qrText),
+        hasOcrRef: Boolean(parsed.refId)
       };
-      const el = document.createElement('div');
-      el.className = `bg-[#071913]/95 border px-3.5 py-2 rounded-xl text-xs shadow-xl backdrop-blur transition-opacity duration-300 ${toneClass[tone] || toneClass.gold}`;
-      el.textContent = msg;
-      area.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 260);
-      }, 2800);
     }
 
     function createDemoTransactions() {
       return [
-        { id: 'demo-1', date: todayISO(), amount: 65, note: 'กาแฟและของว่างเช้า', refId: 'QR-SUN-TODAY-01', hasQr: true },
-        { id: 'demo-2', date: todayISO(), amount: 140, note: 'อาหารกลางวัน', refId: 'QR-SUN-TODAY-02', hasQr: true },
-        { id: 'demo-3', date: offsetISO(2), amount: 320, note: 'เดินทาง / เติมน้ำมัน', refId: 'QR-SUN-WEEK-01', hasQr: true },
-        { id: 'demo-4', date: offsetISO(8), amount: 790, note: 'ค่าอินเทอร์เน็ตรายเดือน', refId: 'QR-SUN-MONTH-01', hasQr: false }
+        { id: 'demo-1', date: todayISO(), timeStr: '09:10', amount: 65, note: 'กาแฟเช้า', refId: 'QR-SUN-1', dupKey: `${todayISO()}|09:10|65`, flow: 'expense', hasQr: true },
+        { id: 'demo-2', date: offsetISO(3), timeStr: '12:30', amount: 320, note: 'เดินทาง', refId: 'QR-SUN-2', dupKey: `${offsetISO(3)}|12:30|320`, flow: 'expense', hasQr: true }
       ];
     }
 
     function loadState() {
-      try {
-        const q = localStorage.getItem(KEY_QUOTA);
-        if (q) quotas = { ...quotas, ...JSON.parse(q) };
-      } catch (e) {}
-
+      try { const q = localStorage.getItem(KEY_QUOTA); if (q) quotas = { ...quotas, ...JSON.parse(q) }; } catch (e) {}
       try {
         const raw = localStorage.getItem(KEY_TX);
-        if (raw) {
-          transactions = JSON.parse(raw) || [];
-        } else {
-          transactions = createDemoTransactions();
-          saveState();
-        }
-      } catch (e) {
-        transactions = [];
-      }
-
+        transactions = raw ? JSON.parse(raw) : createDemoTransactions();
+      } catch (e) { transactions = []; }
       spreadsheetId = localStorage.getItem(KEY_SHEET_ID) || '';
       document.getElementById('sheetIdInput').value = spreadsheetId;
-      if (spreadsheetId) updateSheetsStatus('Sheets: พร้อมซิงก์ (รอ OAuth)', false);
-
       document.getElementById('qDaily').value = quotas.daily;
       document.getElementById('qMonthly').value = quotas.monthly;
       document.getElementById('qYearly').value = quotas.yearly;
@@ -878,445 +534,281 @@
       localStorage.setItem(KEY_QUOTA, JSON.stringify(quotas));
     }
 
-    function renderStats() {
-      const today = todayISO();
-      const now = new Date();
-      const mPrefix = today.slice(0, 7);
-      const yPrefix = today.slice(0, 4);
-      const sevenDaysAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+    function paintQuotaBar(fillId, labelId, subId, name, spent, quota) {
+      const pct = quota > 0 ? Math.round((spent / quota) * 100) : 0;
+      const diff = quota - spent;
+      const fill = document.getElementById(fillId);
+      fill.style.width = `${Math.min(pct, 100)}%`;
+      fill.style.background = pct >= 100 ? 'linear-gradient(90deg, #e08a2d, #b84336)' : pct >= 70 ? 'linear-gradient(90deg, #d4af37, #e08a2d)' : 'linear-gradient(90deg, #10b981, #d4af37)';
+      document.getElementById(labelId).textContent = `฿${fmtCompact(spent)} / ฿${fmtCompact(quota)} (${pct}%)`;
+      document.getElementById(subId).textContent = diff >= 0 ? `คงเหลือ ฿${fmtMoney(diff)}` : `เกินโควตา -฿${fmtMoney(Math.abs(diff))}`;
+      return pct;
+    }
 
+    function renderStats() {
+      const today = todayISO(), now = new Date();
+      const mPrefix = today.slice(0, 7), yPrefix = today.slice(0, 4);
+      const sevenAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
       let dSum = 0, wSum = 0, wCnt = 0, mSum = 0, ySum = 0;
 
       for (const tx of transactions) {
+        if (tx.flow === 'income_wallet') continue;
         const amt = Number(tx.amount) || 0;
         const dtStr = tx.date || today;
         const [yy, mm, dd] = dtStr.split('-').map(Number);
         const dtObj = new Date(yy, (mm || 1) - 1, dd || 1);
-
         if (dtStr === today) dSum += amt;
-        if (dtObj >= sevenDaysAgo && dtObj <= now) { wSum += amt; wCnt++; }
+        if (dtObj >= sevenAgo && dtObj <= now) { wSum += amt; wCnt++; }
         if (dtStr.startsWith(mPrefix)) mSum += amt;
         if (dtStr.startsWith(yPrefix)) ySum += amt;
       }
 
-      const dPct = quotas.daily > 0 ? Math.round((dSum / quotas.daily) * 100) : 0;
-      const mPct = quotas.monthly > 0 ? Math.round((mSum / quotas.monthly) * 100) : 0;
-      const yPct = quotas.yearly > 0 ? Math.round((ySum / quotas.yearly) * 100) : 0;
-
       document.getElementById('todaySpentEl').textContent = fmtMoney(dSum);
-      document.getElementById('todayQuotaText').textContent = `฿${fmtCompact(quotas.daily)}`;
+      const dPct = paintQuotaBar('barDailyFill', 'barDailyLabel', 'barDailySub', 'รายวัน', dSum, quotas.daily);
+      const mPct = paintQuotaBar('barMonthlyFill', 'barMonthlyLabel', 'barMonthlySub', 'รายเดือน', mSum, quotas.monthly);
+      const yPct = paintQuotaBar('barYearlyFill', 'barYearlyLabel', 'barYearlySub', 'รายปี', ySum, quotas.yearly);
 
-      const gauge = document.getElementById('manaGauge');
-      const statusEl = document.getElementById('quotaStatusText');
-      const spentEl = document.getElementById('todaySpentEl');
-      const remEl = document.getElementById('remainingText');
-      const diff = quotas.daily - dSum;
+      document.getElementById('statDaily').textContent = fmtCompact(dSum); document.getElementById('statDailyPct').textContent = dPct;
+      document.getElementById('statWeekly').textContent = fmtCompact(wSum); document.getElementById('statWeeklyCnt').textContent = wCnt;
+      document.getElementById('statMonthly').textContent = fmtCompact(mSum); document.getElementById('statMonthlyPct').textContent = mPct;
+      document.getElementById('statYearly').textContent = fmtCompact(ySum); document.getElementById('statYearlyPct').textContent = yPct;
 
-      gauge.style.width = `${Math.min(dPct, 100)}%`;
-      remEl.textContent = diff >= 0 ? `คงเหลือ ฿${fmtMoney(diff)}` : `เกินโควตา -฿${fmtMoney(Math.abs(diff))}`;
-
-      if (dPct >= 100) {
-        gauge.style.background = 'linear-gradient(90deg, #e08a2d, #b84336)';
-        statusEl.textContent = `เกินโควตาแล้ว (${dPct}%)`;
-        statusEl.className = 'font-semibold text-[#e57373] mt-0.5';
-        spentEl.className = 'font-mono-num text-3xl sm:text-4xl font-bold text-[#e57373]';
-        remEl.className = 'text-[#e57373] font-semibold';
-      } else if (dPct >= 70) {
-        gauge.style.background = 'linear-gradient(90deg, #d4af37, #e08a2d)';
-        statusEl.textContent = `ใกล้เต็มโควตา (${dPct}%)`;
-        statusEl.className = 'font-semibold text-[#e08a2d] mt-0.5';
-        spentEl.className = 'font-mono-num text-3xl sm:text-4xl font-bold text-[#e08a2d]';
-        remEl.className = 'text-[#e08a2d]';
-      } else {
-        gauge.style.background = 'linear-gradient(90deg, #10b981, #d4af37)';
-        statusEl.textContent = `อยู่ในเกณฑ์ปลอดภัย (${dPct}%)`;
-        statusEl.className = 'font-semibold text-emerald-300 mt-0.5';
-        spentEl.className = 'font-mono-num text-3xl sm:text-4xl font-bold text-[#e6c86e]';
-        remEl.className = 'text-[#e6c86e]';
-      }
-
-      document.getElementById('statDaily').textContent = fmtCompact(dSum);
-      document.getElementById('statDailyPct').textContent = dPct;
-      document.getElementById('statWeekly').textContent = fmtCompact(wSum);
-      document.getElementById('statWeeklyCnt').textContent = wCnt;
-      document.getElementById('statMonthly').textContent = fmtCompact(mSum);
-      document.getElementById('statMonthlyPct').textContent = mPct;
-      document.getElementById('statYearly').textContent = fmtCompact(ySum);
-      document.getElementById('statYearlyPct').textContent = yPct;
-
-      renderHistory();
-    }
-
-    function renderHistory() {
       const box = document.getElementById('historyList');
       box.innerHTML = '';
-      if (!transactions.length) {
-        box.innerHTML = '<div class="text-center text-xs text-emerald-100/55 py-6 border border-dashed border-[#d4af37]/20 rounded-xl">ยังไม่มีรายการบันทึก</div>';
-        return;
-      }
-      const sorted = [...transactions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      sorted.forEach((tx) => {
-        const badge = tx.hasQr
-          ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">QR กันซ้ำ</span>'
-          : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#d4af37]/10 border border-[#d4af37]/30 text-[#e6c86e]">บันทึกมือ</span>';
+      transactions.forEach((tx) => {
+        const isWallet = tx.flow === 'income_wallet';
+        const tag = isWallet
+          ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-200">โอนเข้า/แยก</span>'
+          : tx.hasQr
+          ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">QR</span>'
+          : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#d4af37]/15 border border-[#d4af37]/35 text-[#e6c86e]">OCR/มือ</span>';
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#071913]/85 border border-[#d4af37]/20';
         row.innerHTML = `
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5 text-[10px] text-[#e6c86e]/80 font-mono-num">
-              <span>${tx.date}</span>
-              ${badge}
-            </div>
-            <div class="text-xs sm:text-sm text-[#f4efe1] truncate mt-0.5">${tx.note || 'รายการใช้จ่าย'}</div>
+            <div class="flex items-center gap-1.5 text-[10px] text-[#e6c86e]/80 font-mono-num"><span>${tx.date} ${tx.timeStr || ''}</span>${tag}</div>
+            <div class="text-xs sm:text-sm text-[#f4efe1] truncate mt-0.5">${tx.note || 'รายการ'}</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="font-mono-num text-sm font-bold text-[#e6c86e]">฿${fmtMoney(tx.amount)}</span>
-            <button data-del="${tx.id}" class="text-[11px] text-[#e08a2d] hover:text-[#f5b7b1] px-1.5 py-0.5 rounded border border-[#b84336]/40">ลบ</button>
-          </div>
-        `;
+            <button data-del="${tx.id}" class="text-[11px] text-[#e08a2d] px-1.5 py-0.5 rounded border border-[#b84336]/40">ลบ</button>
+          </div>`;
         box.appendChild(row);
       });
-
-      box.querySelectorAll('button[data-del]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          const id = e.target.getAttribute('data-del');
-          transactions = transactions.filter((t) => t.id !== id);
-          saveState();
-          renderStats();
-          toast('ลบรายการเรียบร้อยแล้ว', 'emerald');
-        });
-      });
-    }
-
-    function startCountdown() {
-      const el = document.getElementById('countdownClock');
-      const tick = () => {
-        const now = new Date();
-        const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-        const sec = Math.max(0, Math.floor((end - now) / 1000));
-        const h = String(Math.floor(sec / 3600)).padStart(2, '0');
-        const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
-        const s = String(sec % 60).padStart(2, '0');
-        el.textContent = `${h}:${m}:${s}`;
-      };
-      tick();
-      setInterval(tick, 1000);
-    }
-
-    function scanQrFromFile(file) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const dataUrl = e.target.result;
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.getElementById('qrCanvas');
-            const ctx = canvas.getContext('2d');
-            const maxDim = 960;
-            let w = img.width, h = img.height;
-            if (w > maxDim || h > maxDim) {
-              const r = Math.min(maxDim / w, maxDim / h);
-              w = Math.round(w * r);
-              h = Math.round(h * r);
-            }
-            canvas.width = w;
-            canvas.height = h;
-            ctx.drawImage(img, 0, 0, w, h);
-
-            let qrText = null;
-            if (typeof jsQR === 'function') {
-              try {
-                const imgData = ctx.getImageData(0, 0, w, h);
-                const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
-                if (code && code.data) qrText = code.data.trim();
-              } catch (err) {}
-            }
-            resolve({ fileName: file.name, qrText, preview: dataUrl });
-          };
-          img.onerror = () => resolve({ fileName: file.name, qrText: null, preview: dataUrl });
-          img.src = dataUrl;
-        };
-        reader.onerror = () => resolve({ fileName: file.name, qrText: null, preview: '' });
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleSlipUpload(fileList) {
-      const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
-      if (!files.length) {
-        toast('กรุณาเลือกไฟล์รูปภาพสลิป (.jpg / .png)', 'amber');
-        return;
-      }
-
-      const dropTitle = document.getElementById('dropTitle');
-      for (let i = 0; i < files.length; i++) {
-        dropTitle.textContent = `กำลังสแกน QR (${i + 1}/${files.length})...`;
-        const res = await scanQrFromFile(files[i]);
-        const refId = res.qrText ? res.qrText.slice(0, 32) : `SLIP-${Date.now().toString().slice(-6)}-${i + 1}`;
-        const isDup = transactions.some((t) => t.refId === refId) || pendingSlips.some((p) => p.refId === refId);
-
-        if (isDup) {
-          toast(`ตรวจพบ QR ซ้ำ! (${files[i].name})`, 'red');
-        }
-
-        pendingSlips.push({
-          id: `p-${Date.now()}-${i}`,
-          fileName: res.fileName,
-          preview: res.preview,
-          date: todayISO(),
-          amount: '',
-          note: res.fileName.replace(/\.[^/.]+$/, ''),
-          refId,
-          hasQr: Boolean(res.qrText),
-          isDup
-        });
-      }
-
-      dropTitle.textContent = 'แตะเลือกสลิปหลายใบ หรือลากรูปมาวาง';
-      document.getElementById('slipInput').value = '';
-      renderPending();
+      box.querySelectorAll('button[data-del]').forEach((b) => b.addEventListener('click', () => {
+        transactions = transactions.filter((t) => t.id !== b.dataset.del);
+        saveState(); renderStats();
+      }));
     }
 
     function renderPending() {
-      const section = document.getElementById('pendingSection');
+      const sec = document.getElementById('pendingSection');
       const list = document.getElementById('pendingList');
-      const countEl = document.getElementById('pendingCount');
-
-      if (!pendingSlips.length) {
-        section.classList.add('hidden');
-        return;
-      }
-
-      section.classList.remove('hidden');
-      countEl.textContent = pendingSlips.length;
+      if (!pendingSlips.length) { sec.classList.add('hidden'); return; }
+      sec.classList.remove('hidden');
+      document.getElementById('pendingCount').textContent = pendingSlips.length;
       list.innerHTML = '';
-
       pendingSlips.forEach((p, idx) => {
-        const badge = p.isDup
-          ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#b84336]/25 border border-[#b84336] text-[#f5b7b1]">QR ซ้ำ!</span>'
-          : p.hasQr
-          ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-200">พบ QR</span>'
-          : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#e08a2d]/20 border border-[#e08a2d]/50 text-[#f5cba7]">ไม่พบ QR</span>';
-
+        const dupRef = transactions.some((t) => t.refId === p.refId);
+        const dupKey = p.amount && transactions.some((t) => t.dupKey === `${p.date}|${p.timeStr}|${p.amount}`);
+        const isDup = dupRef || dupKey;
         const card = document.createElement('div');
-        card.className = `p-2.5 rounded-lg border ${p.isDup ? 'border-[#b84336]/70 bg-[#b84336]/10' : 'border-[#d4af37]/25 bg-[#0b1f19]'} flex gap-2.5 items-start`;
+        card.className = `p-2.5 rounded-lg border ${isDup ? 'border-[#b84336] bg-[#b84336]/10' : 'border-[#d4af37]/25 bg-[#0b1f19]'} flex gap-2.5 items-start`;
         card.innerHTML = `
-          <img src="${p.preview}" alt="slip" class="w-12 h-16 object-cover rounded border border-[#d4af37]/30 shrink-0" />
+          <img src="${p.thumb}" alt="slip" class="w-12 h-16 object-cover rounded border border-[#d4af37]/30 shrink-0" />
           <div class="flex-1 min-w-0 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-xs truncate text-[#f4efe1]">${p.fileName}</span>
-                ${badge}
-              </div>
-              <button data-rm-p="${idx}" class="text-[11px] text-[#e08a2d] hover:underline shrink-0">ลบ</button>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs truncate">${p.fileName} ${isDup ? '<span class="text-[#f5b7b1]">[ซ้ำ]</span>' : ''}</span>
+              <button data-rm="${idx}" class="text-[11px] text-[#e08a2d]">ลบ</button>
             </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <input type="number" step="0.01" min="0" data-pi="${idx}" data-pk="amount" value="${p.amount}" placeholder="ยอดเงิน (฿)" class="emerald-input py-1 px-2 text-xs font-mono-num" />
-              <input type="text" data-pi="${idx}" data-pk="note" value="${p.note}" placeholder="หมายเหตุ" class="emerald-input py-1 px-2 text-xs" />
+            <div class="grid grid-cols-3 gap-1.5">
+              <input type="number" step="0.01" data-i="${idx}" data-k="amount" value="${p.amount}" placeholder="ยอด (฿)" class="emerald-input py-1 px-2 text-xs font-mono-num" />
+              <input type="text" data-i="${idx}" data-k="note" value="${p.note}" placeholder="หมายเหตุ" class="emerald-input py-1 px-2 text-xs" />
+              <select data-i="${idx}" data-k="flow" class="emerald-input py-1 px-1 text-[11px]">
+                <option value="expense" ${p.flow === 'expense' ? 'selected' : ''}>รายจ่าย</option>
+                <option value="income_wallet" ${p.flow === 'income_wallet' ? 'selected' : ''}>โอนเข้า/แยก</option>
+              </select>
             </div>
-          </div>
-        `;
+            <div class="text-[10px] text-emerald-200/60 font-mono-num truncate">Ref: ${p.refId} • ${p.date} ${p.timeStr || ''}</div>
+          </div>`;
         list.appendChild(card);
       });
+      list.querySelectorAll('[data-k]').forEach((el) => el.addEventListener('input', (e) => {
+        pendingSlips[Number(e.target.dataset.i)][e.target.dataset.k] = e.target.value;
+      }));
+      list.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => {
+        pendingSlips.splice(Number(b.dataset.rm), 1); renderPending();
+      }));
+    }
 
-      list.querySelectorAll('input[data-pk]').forEach((inp) => {
-        inp.addEventListener('input', (e) => {
-          pendingSlips[Number(e.target.getAttribute('data-pi'))][e.target.getAttribute('data-pk')] = e.target.value;
-        });
-      });
-
-      list.querySelectorAll('button[data-rm-p]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          pendingSlips.splice(Number(e.target.getAttribute('data-rm-p')), 1);
-          renderPending();
-        });
+    function initGoogleAuth() {
+      if (!window.google?.accounts?.oauth2 || tokenClient) return;
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID, scope: SHEETS_SCOPE,
+        callback: (resp) => {
+          if (resp?.access_token) {
+            googleAccessToken = resp.access_token;
+            document.getElementById('sheetsStatusBadge').textContent = 'Sheets: เชื่อมต่อ OAuth แล้ว';
+            toast('เชื่อมต่อ Google สำเร็จ', 'emerald');
+            if (spreadsheetId) syncWithGoogleSheets();
+          }
+        }
       });
     }
 
-    function exportToCSV() {
-      if (!transactions.length) {
-        toast('ยังไม่มีข้อมูลสำหรับ Export', 'amber');
-        return;
-      }
-      const header = ['date', 'amount', 'note', 'ref_id', 'has_qr'];
-      const rows = transactions.map((t) => [
-        t.date, t.amount, `"${String(t.note || '').replace(/"/g, '""')}"`, t.refId, t.hasQr ? 'yes' : 'no'
-      ].join(','));
-      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `sun_of_currency_${todayISO()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      toast('ดาวน์โหลด CSV สำหรับ Google Sheets เรียบร้อย', 'emerald');
+    async function sheetsRequest(path, options = {}) {
+      const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}${path}`, {
+        ...options,
+        headers: { 'Authorization': `Bearer ${googleAccessToken}`, 'Content-Type': 'application/json', ...(options.headers || {}) }
+      });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    async function syncWithGoogleSheets() {
+      if (!spreadsheetId) return toast('กรุณากรอก Spreadsheet ID ก่อน', 'amber');
+      if (!googleAccessToken) { initGoogleAuth(); return tokenClient?.requestAccessToken({ prompt: 'consent' }); }
+      try {
+        const meta = await sheetsRequest('?fields=sheets.properties.title');
+        const names = new Set((meta.sheets || []).map((s) => s.properties.title));
+        const add = [];
+        if (!names.has('Transactions')) add.push({ addSheet: { properties: { title: 'Transactions' } } });
+        if (!names.has('Config')) add.push({ addSheet: { properties: { title: 'Config' } } });
+        if (add.length) await sheetsRequest(':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: add }) });
+
+        const existing = (await sheetsRequest('/values/Transactions!A2:G')).values || [];
+        const byRef = new Map();
+        for (const r of existing) {
+          const tx = { id: r[0] || '', date: r[1] || todayISO(), amount: Number(r[2]) || 0, note: r[3] || '', refId: r[4] || '', hasQr: r[5] === 'yes', flow: r[6] || 'expense', dupKey: `${r[1]}||${r[2]}` };
+          if (tx.refId) byRef.set(tx.refId, tx);
+        }
+        const toAppend = [];
+        for (const tx of transactions) {
+          if (!byRef.has(tx.refId)) {
+            byRef.set(tx.refId, tx);
+            toAppend.push([tx.id, tx.date, tx.amount, tx.note, tx.refId, tx.hasQr ? 'yes' : 'no', tx.flow || 'expense']);
+          }
+        }
+        if (toAppend.length) await sheetsRequest('/values/Transactions!A:G:append?valueInputOption=USER_ENTERED', { method: 'POST', body: JSON.stringify({ values: toAppend }) });
+        await sheetsRequest('/values/Config!A1:B4?valueInputOption=USER_ENTERED', {
+          method: 'PUT', body: JSON.stringify({ values: [['key', 'value'], ['daily', quotas.daily], ['monthly', quotas.monthly], ['yearly', quotas.yearly]] })
+        });
+        transactions = Array.from(byRef.values()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        saveState(); renderStats();
+        toast(`ซิงก์สำเร็จ (+${toAppend.length} แถวใหม่)`, 'emerald');
+      } catch (e) { toast('ซิงก์ชีตไม่สำเร็จ', 'red'); }
+    }
+
+    function downloadPngIcon(size) {
+      const c = document.createElement('canvas'); c.width = size; c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#071913'; ctx.fillRect(0, 0, size, size);
+      ctx.strokeStyle = '#d4af37'; ctx.lineWidth = size * 0.05; ctx.strokeRect(size * 0.08, size * 0.08, size * 0.84, size * 0.84);
+      ctx.beginPath(); ctx.arc(size / 2, size / 2, size * 0.22, 0, Math.PI * 2); ctx.fillStyle = '#e6c86e'; ctx.fill();
+      const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `icon-${size}.png`; a.click();
+    }
+
+    function goToPage(i) {
+      currentPage = Math.max(0, Math.min(2, i));
+      const track = document.getElementById('ebookTrack');
+      track.classList.remove('dragging');
+      track.style.transform = `translateX(-${currentPage * 100}vw)`;
+      document.querySelectorAll('.page-dot').forEach((d, idx) => d.classList.toggle('active', idx === currentPage));
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      renderStats();
-      startCountdown();
-      setTimeout(initGoogleAuth, 600);
+      loadState(); renderStats(); setTimeout(initGoogleAuth, 600);
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
-      document.querySelectorAll('.page-dot').forEach((dot) => {
-        dot.addEventListener('click', () => goToPage(Number(dot.getAttribute('data-goto'))));
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault(); deferredInstallPrompt = e;
+        document.getElementById('installPwaBtn').classList.remove('hidden');
+      });
+      document.getElementById('installPwaBtn').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null;
       });
 
+      const tick = () => {
+        const now = new Date(), end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+        const sec = Math.max(0, Math.floor((end - now) / 1000));
+        document.getElementById('countdownClock').textContent = `${String(Math.floor(sec / 3600)).padStart(2, '0')}:${String(Math.floor((sec % 3600) / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+      };
+      tick(); setInterval(tick, 1000);
+
+      document.querySelectorAll('.page-dot').forEach((d) => d.addEventListener('click', () => goToPage(Number(d.dataset.goto))));
       const track = document.getElementById('ebookTrack');
-      let startX = 0, startY = 0, currentDx = 0, isDragging = false;
-
-      function shouldIgnoreSwipe(target) {
-        return Boolean(target.closest('.no-swipe, input, textarea, select, button, #slipDropZone'));
-      }
-
-      track.addEventListener('pointerdown', (e) => {
-        if (shouldIgnoreSwipe(e.target)) return;
-        isDragging = true;
-        startX = e.clientX;
-        startY = e.clientY;
-        currentDx = 0;
-      });
-
+      let sx = 0, sy = 0, dx = 0, drag = false;
+      track.addEventListener('pointerdown', (e) => { if (e.target.closest('.no-swipe, input, select, button, #slipDropZone')) return; drag = true; sx = e.clientX; sy = e.clientY; dx = 0; });
       track.addEventListener('pointermove', (e) => {
-        if (!isDragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        if (Math.abs(dy) > Math.abs(dx) && Math.abs(dx) < 12) {
-          isDragging = false;
-          return;
-        }
-        currentDx = dx;
-        track.classList.add('dragging');
-        const basePct = -currentPage * 100;
-        const dragPx = currentDx * 0.6;
-        track.style.transform = `translateX(calc(${basePct}vw + ${dragPx}px))`;
+        if (!drag) return; dx = e.clientX - sx;
+        if (Math.abs(e.clientY - sy) > Math.abs(dx) && Math.abs(dx) < 12) { drag = false; return; }
+        track.classList.add('dragging'); track.style.transform = `translateX(calc(${-currentPage * 100}vw + ${dx * 0.6}px))`;
       });
+      const endDrag = () => { if (!drag) return; drag = false; if (dx < -60) goToPage(currentPage + 1); else if (dx > 60) goToPage(currentPage - 1); else goToPage(currentPage); dx = 0; };
+      track.addEventListener('pointerup', endDrag); track.addEventListener('pointercancel', endDrag);
 
-      function endDrag() {
-        if (!isDragging) return;
-        isDragging = false;
-        if (currentDx < -60 && currentPage < 2) goToPage(currentPage + 1);
-        else if (currentDx > 60 && currentPage > 0) goToPage(currentPage - 1);
-        else goToPage(currentPage);
-        currentDx = 0;
-      }
-
-      track.addEventListener('pointerup', endDrag);
-      track.addEventListener('pointercancel', endDrag);
-      track.addEventListener('pointerleave', endDrag);
-
-      window.addEventListener('keydown', (e) => {
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-        if (e.key === 'ArrowRight') goToPage(currentPage + 1);
-        if (e.key === 'ArrowLeft') goToPage(currentPage - 1);
-      });
-
-      const dropZone = document.getElementById('slipDropZone');
-      const slipInput = document.getElementById('slipInput');
+      const dropZone = document.getElementById('slipDropZone'), slipInput = document.getElementById('slipInput');
       dropZone.addEventListener('click', () => slipInput.click());
-      slipInput.addEventListener('change', (e) => handleSlipUpload(e.target.files));
-      ['dragenter', 'dragover'].forEach((ev) => {
-        dropZone.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); dropZone.classList.add('drag-over'); });
-      });
-      ['dragleave', 'drop'].forEach((ev) => {
-        dropZone.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); dropZone.classList.remove('drag-over'); });
-      });
-      dropZone.addEventListener('drop', (e) => {
-        if (e.dataTransfer && e.dataTransfer.files) handleSlipUpload(e.dataTransfer.files);
-      });
-
-      document.getElementById('clearPendingBtn').addEventListener('click', () => {
-        pendingSlips = [];
-        renderPending();
+      slipInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith('image/'));
+        for (let i = 0; i < files.length; i++) {
+          document.getElementById('ocrProgressText').textContent = `กำลังสแกน QR + OCR (${i + 1}/${files.length})...`;
+          pendingSlips.push(await scanSlipHybrid(files[i], i));
+        }
+        document.getElementById('ocrProgressText').textContent = 'สแกน QR + ครอปโซนบน/ล่างอ่าน OCR ในเครื่อง (กันซ้ำ 2 ชั้น)';
+        slipInput.value = ''; renderPending();
       });
 
-      document.getElementById('savePendingBtn').addEventListener('click', async () => {
-        let saved = 0, skippedDup = 0, skippedEmpty = 0;
+      document.getElementById('clearPendingBtn').addEventListener('click', () => { pendingSlips = []; renderPending(); });
+      document.getElementById('savePendingBtn').addEventListener('click', () => {
+        let saved = 0;
         for (const p of pendingSlips) {
-          const amt = Number(p.amount);
-          if (!amt || amt <= 0) { skippedEmpty++; continue; }
-          if (p.isDup || transactions.some((t) => t.refId === p.refId)) { skippedDup++; continue; }
-          transactions.unshift({
-            id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            date: p.date || todayISO(),
-            amount: amt,
-            note: p.note || 'รายการสลิป',
-            refId: p.refId,
-            hasQr: p.hasQr
-          });
+          const amt = Number(p.amount); if (!amt || amt <= 0) continue;
+          const dupKey = `${p.date}|${p.timeStr || ''}|${amt}`;
+          if (transactions.some((t) => t.refId === p.refId || (p.timeStr && t.dupKey === dupKey))) continue;
+          transactions.unshift({ id: `tx-${Date.now()}-${saved}`, date: p.date, timeStr: p.timeStr, amount: amt, note: p.note, refId: p.refId, dupKey, flow: p.flow || 'expense', hasQr: p.hasQr });
           saved++;
         }
-        if (saved > 0) {
-          saveState();
-          renderStats();
-          pendingSlips = [];
-          renderPending();
-          toast(`บันทึกสำเร็จ ${saved} รายการ`, 'emerald');
-          if (googleAccessToken && spreadsheetId) syncWithGoogleSheets();
-        }
-        if (skippedDup > 0) toast(`ข้ามสลิป QR ซ้ำ ${skippedDup} ใบ`, 'red');
-        if (skippedEmpty > 0 && saved === 0) toast('กรุณากรอกยอดเงินมากกว่า 0 บาท', 'amber');
+        saveState(); renderStats(); pendingSlips = []; renderPending();
+        toast(`บันทึกสำเร็จ ${saved} รายการ`, 'emerald');
+        if (googleAccessToken && spreadsheetId) syncWithGoogleSheets();
       });
 
       document.getElementById('addManualBtn').addEventListener('click', () => {
-        const amtEl = document.getElementById('manualAmount');
-        const noteEl = document.getElementById('manualNote');
-        const amt = Number(amtEl.value);
-        if (!amt || amt <= 0) { toast('กรุณากรอกจำนวนเงินมากกว่า 0 บาท', 'amber'); return; }
-        transactions.unshift({
-          id: `man-${Date.now()}`,
-          date: todayISO(),
-          amount: amt,
-          note: noteEl.value.trim() || 'บันทึกรายการมือ',
-          refId: `MAN-${Date.now().toString().slice(-6)}`,
-          hasQr: false
-        });
-        amtEl.value = '';
-        noteEl.value = '';
-        saveState();
-        renderStats();
-        toast('บันทึกรายการเข้าสมุดแล้ว', 'emerald');
-        if (googleAccessToken && spreadsheetId) syncWithGoogleSheets();
+        const amt = Number(document.getElementById('manualAmount').value);
+        if (!amt || amt <= 0) return toast('กรุณากรอกยอดเงินมากกว่า 0', 'amber');
+        const note = document.getElementById('manualNote').value.trim() || 'บันทึกรายการมือ';
+        const flow = document.getElementById('manualFlow').value;
+        transactions.unshift({ id: `man-${Date.now()}`, date: todayISO(), timeStr: '', amount: amt, note, refId: `MAN-${Date.now().toString().slice(-6)}`, dupKey: '', flow, hasQr: false });
+        document.getElementById('manualAmount').value = ''; document.getElementById('manualNote').value = '';
+        saveState(); renderStats(); toast('บันทึกเรียบร้อย', 'emerald');
       });
 
       document.getElementById('saveQuotaBtn').addEventListener('click', () => {
-        quotas = {
-          daily: Number(document.getElementById('qDaily').value) || 500,
-          monthly: Number(document.getElementById('qMonthly').value) || 15000,
-          yearly: Number(document.getElementById('qYearly').value) || 180000
-        };
-        saveState();
-        renderStats();
-        toast('บันทึกโควตาเรียบร้อยแล้ว', 'gold');
-        if (googleAccessToken && spreadsheetId) syncWithGoogleSheets();
+        quotas = { daily: Number(document.getElementById('qDaily').value) || 500, monthly: Number(document.getElementById('qMonthly').value) || 15000, yearly: Number(document.getElementById('qYearly').value) || 180000 };
+        saveState(); renderStats(); toast('บันทึกโควตาแล้ว', 'gold');
       });
 
       document.getElementById('saveSheetIdBtn').addEventListener('click', () => {
-        const id = extractSpreadsheetId(document.getElementById('sheetIdInput').value);
-        spreadsheetId = id;
-        localStorage.setItem(KEY_SHEET_ID, id);
-        document.getElementById('sheetIdInput').value = id;
-        updateSheetsStatus(id ? (googleAccessToken ? 'Sheets: เชื่อมต่อ OAuth แล้ว' : 'Sheets: พร้อมซิงก์ (รอ OAuth)') : 'Sheets: ยังไม่ได้เชื่อมต่อ (เก็บในเครื่อง)', Boolean(id && googleAccessToken));
-        toast(id ? 'บันทึก Spreadsheet ID แล้ว' : 'ล้าง Spreadsheet ID แล้ว', 'gold');
+        const raw = document.getElementById('sheetIdInput').value.trim();
+        const m = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+        spreadsheetId = m ? m[1] : raw;
+        localStorage.setItem(KEY_SHEET_ID, spreadsheetId);
+        document.getElementById('sheetIdInput').value = spreadsheetId;
+        toast('บันทึก Spreadsheet ID แล้ว', 'gold');
       });
 
-      document.getElementById('oauthBtn').addEventListener('click', requestGoogleAuth);
+      document.getElementById('oauthBtn').addEventListener('click', () => { initGoogleAuth(); tokenClient?.requestAccessToken({ prompt: 'consent' }); });
       document.getElementById('syncSheetBtn').addEventListener('click', syncWithGoogleSheets);
-      document.getElementById('exportCsvBtn').addEventListener('click', exportToCSV);
-
-      document.getElementById('seedDemoBtn').addEventListener('click', () => {
-        transactions = createDemoTransactions();
-        saveState();
-        renderStats();
-        toast('เติมข้อมูลตัวอย่างเรียบร้อยแล้ว', 'emerald');
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const rows = [['date', 'time', 'amount', 'note', 'ref_id', 'flow', 'has_qr'], ...transactions.map((t) => [t.date, t.timeStr || '', t.amount, `"${String(t.note || '').replace(/"/g, '""')}"`, t.refId, t.flow || 'expense', t.hasQr ? 'yes' : 'no'])];
+        const blob = new Blob(['\uFEFF' + rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `sun_of_currency_${todayISO()}.csv`; a.click();
       });
-      document.getElementById('clearAllBtn').addEventListener('click', () => {
-        transactions = [];
-        saveState();
-        renderStats();
-        toast('ล้างรายการทั้งหมดแล้ว', 'amber');
-      });
+      document.getElementById('genIconsBtn').addEventListener('click', () => { downloadPngIcon(192); setTimeout(() => downloadPngIcon(512), 250); });
+      document.getElementById('seedDemoBtn').addEventListener('click', () => { transactions = createDemoTransactions(); saveState(); renderStats(); });
+      document.getElementById('clearAllBtn').addEventListener('click', () => { transactions = []; saveState(); renderStats(); });
     });
   </script>
 </body>
