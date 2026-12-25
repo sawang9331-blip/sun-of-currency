@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#071913" />
-  <title>สุริยันแห่งเงินตรา — Sun of Currency</title>
+  <title>สุริยันแห่งเงินตราV1 — Sun of Currency</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -14,115 +14,64 @@
   <style>
     :root {
       --bg-deep: #071913;
-      --bg-panel: #0c231b;
       --gold: #d4af37;
       --gold-bright: #e6c86e;
       --rune-muted: #c7b98c;
       --rune-active: #dfd3ad;
     }
     html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg-deep);
-      color: #f3ead0;
+      margin: 0; padding: 0;
+      background: var(--bg-deep); color: #f3ead0;
       font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif;
       overscroll-behavior-x: none;
     }
     .font-cinzel { font-family: Georgia, "Times New Roman", serif; }
     .font-title { font-family: "Noto Serif Thai", Georgia, serif; }
     .font-mono-num { font-variant-numeric: tabular-nums; }
-    .leather-texture {
-      background:
-        radial-gradient(circle at 50% 35%, rgba(212, 175, 55, 0.12), transparent 60%),
-        linear-gradient(160deg, #0d2b21 0%, #071913 65%, #04100c 100%);
-    }
     .rainbow-foil-text {
       background: linear-gradient(90deg, #e6c86e, #fff3c4, #c7b98c, #d4af37);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .rainbow-foil-edge {
-      background: linear-gradient(180deg, #d4af37, #dfd3ad, #8f7222, #e6c86e);
-    }
+    .rainbow-foil-edge { background: linear-gradient(180deg, #d4af37, #dfd3ad, #8f7222, #e6c86e); }
     .book-spine {
-      position: absolute;
-      left: 0; top: 0; bottom: 0;
-      width: 18px;
-      background: #04110d;
-      border-right: 1px solid rgba(212, 175, 55, 0.35);
+      position: absolute; left: 0; top: 0; bottom: 0; width: 18px;
+      background: rgba(4, 17, 13, 0.88);
+      border-right: 1px solid rgba(212, 175, 55, 0.45);
+      z-index: 20;
     }
-    .spine-foil-line {
-      position: absolute;
-      top: 12px; bottom: 12px; left: 7px; width: 2px;
-      border-radius: 999px;
-    }
+    .spine-foil-line { position: absolute; top: 12px; bottom: 12px; left: 7px; width: 2px; border-radius: 999px; }
     .gold-btn {
-      border: 1px solid rgba(212, 175, 55, 0.65);
-      background: rgba(12, 35, 27, 0.9);
-      color: var(--gold-bright);
-      border-radius: 0.65rem;
-      transition: all 0.2s ease;
+      border: 1px solid rgba(212, 175, 55, 0.65); background: rgba(12, 35, 27, 0.92);
+      color: var(--gold-bright); border-radius: 0.65rem; transition: all 0.2s ease;
     }
-    .gold-btn:hover { border-color: var(--gold-bright); background: rgba(212, 175, 55, 0.14); }
+    .gold-btn:hover { border-color: var(--gold-bright); background: rgba(212, 175, 55, 0.16); }
     .grimoire-panel {
-      background: rgba(12, 35, 27, 0.92);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      border-radius: 1rem;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      background: rgba(12, 35, 27, 0.92); border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 1rem; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
-    .ebook-viewport {
-      display: flex;
-      width: 100vw;
-      height: 100dvh;
-      overflow: hidden;
-      position: relative;
-    }
-    .ebook-track {
-      display: flex;
-      width: 300vw;
-      height: 100%;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
-    }
+    .ebook-viewport { display: flex; width: 100vw; height: 100dvh; overflow: hidden; position: relative; }
+    .ebook-track { display: flex; width: 300vw; height: 100%; transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
     .ebook-page {
-      width: 100vw;
-      height: 100%;
-      flex-shrink: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-y;
-      padding: 1rem 1rem 5.5rem;
-      box-sizing: border-box;
+      width: 100vw; height: 100%; flex-shrink: 0;
+      overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+      padding: 1rem 1rem 5.5rem; box-sizing: border-box;
     }
     .cover-page { padding: 0.75rem 0.75rem 5rem; display: flex; }
     .book-cover-card {
-      position: relative;
-      width: 100%;
-      min-height: calc(100dvh - 5.75rem);
-      border-radius: 1.15rem;
-      border: 1px solid rgba(212, 175, 55, 0.55);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
+      position: relative; width: 100%; min-height: calc(100dvh - 5.75rem);
+      border-radius: 1.15rem; border: 1px solid rgba(212, 175, 55, 0.6);
+      display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+      background-color: #071913;
+      background-image: url("./cover-grimoire.jpg"), url("./icon-512.png");
+      background-size: cover; background-position: center;
     }
-    .spin-slow { transform-origin: 130px 130px; animation: spinCW 36s linear infinite; }
-    .spin-reverse { transform-origin: 130px 130px; animation: spinCCW 54s linear infinite; }
     .sigil-ring-inner { transform-origin: 160px 160px; animation: spinCW 42s linear infinite; }
     .sigil-ring-outer { transform-origin: 160px 160px; animation: spinCCW 68s linear infinite; }
     .sigil-scan .sigil-ring-inner { animation-duration: 7s; }
     .sigil-scan .sigil-ring-outer { animation-duration: 11s; }
-    .sigil-rune {
-      stroke: var(--rune-muted);
-      fill: none;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      transition: stroke 0.25s ease, filter 0.25s ease;
-    }
-    .sigil-zone.is-active .sigil-rune,
-    .sigil-zone:hover .sigil-rune {
-      stroke: var(--rune-active);
-      filter: drop-shadow(0 0 6px rgba(223, 211, 173, 0.55));
+    .sigil-rune { stroke: var(--rune-muted); fill: none; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.25s ease, filter 0.25s ease; }
+    .sigil-zone.is-active .sigil-rune, .sigil-zone:hover .sigil-rune {
+      stroke: var(--rune-active); filter: drop-shadow(0 0 6px rgba(223, 211, 173, 0.55));
     }
     @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
@@ -131,46 +80,31 @@
 <body>
   <div class="ebook-viewport" id="ebookViewport">
     <div class="ebook-track" id="ebookTrack">
-      <!-- หน้า 1: หน้าปก -->
+      <!-- หน้า 1: หน้าปกหนังสือ -->
       <section class="ebook-page cover-page" data-page="0">
-        <div class="book-cover-card leather-texture">
+        <div class="book-cover-card">
           <div class="book-spine"><div class="spine-foil-line rainbow-foil-edge"></div></div>
-          <div class="relative z-10 text-center pl-4 pt-5">
-            <div class="font-cinzel text-[10px] tracking-[0.3em] text-[#e6c86e]/85 uppercase">Sage Tower Grimoire</div>
+          <div class="absolute inset-0 bg-gradient-to-b from-[#071913]/65 via-transparent to-[#071913]/85 pointer-events-none"></div>
+          <div class="relative z-10 text-center pl-5 pt-5">
+            <div class="font-cinzel text-[10px] tracking-[0.3em] text-[#e6c86e] uppercase">Sage Tower Grimoire</div>
           </div>
-          <div class="relative z-10 pl-4 flex items-center justify-center my-auto">
-            <svg class="w-56 h-56 drop-shadow-[0_0_16px_rgba(212,175,55,0.28)]" viewBox="0 0 260 260">
-              <polygon points="130,8 252,130 130,252 8,130" fill="rgba(7,25,19,0.75)" stroke="#d4af37" stroke-width="2.2" />
-              <g class="spin-slow">
-                <circle cx="130" cy="130" r="82" fill="none" stroke="#e6c86e" stroke-width="1.2" stroke-dasharray="6 4" />
-                <circle cx="130" cy="48" r="3" fill="#e6c86e" /><circle cx="130" cy="212" r="3" fill="#e6c86e" />
-                <circle cx="48" cy="130" r="3" fill="#e6c86e" /><circle cx="212" cy="130" r="3" fill="#e6c86e" />
-              </g>
-              <g class="spin-reverse">
-                <polygon points="130,72 180,159 80,159" fill="none" stroke="#d4af37" stroke-width="1.1" />
-                <polygon points="130,188 180,101 80,101" fill="none" stroke="#d4af37" stroke-width="1.1" />
-              </g>
-              <circle cx="130" cy="130" r="26" fill="rgba(212,175,55,0.14)" stroke="#e6c86e" stroke-width="2" />
-              <circle cx="130" cy="130" r="12" fill="#e6c86e" />
-            </svg>
-          </div>
-          <div class="relative z-10 pl-4 w-full text-center flex flex-col items-center pb-6 gap-2">
-            <div class="w-full max-w-[260px] py-2.5 px-4 rounded-lg border border-[#d4af37]/80 bg-[#071913]/85">
+          <div class="relative z-10 pl-5 w-full text-center flex flex-col items-center pb-6 gap-2 mt-auto">
+            <div class="w-full max-w-[270px] py-2.5 px-4 rounded-lg border border-[#d4af37]/80 bg-[#071913]/90 backdrop-blur-sm">
               <h1 class="font-title text-xl sm:text-2xl font-bold tracking-wide rainbow-foil-text">สุริยันแห่งเงินตรา</h1>
             </div>
             <button id="installPwaBtn" class="hidden gold-btn px-4 py-1.5 text-xs font-semibold no-swipe">ติดตั้งแอปลงมือถือ</button>
-            <div class="text-[11px] text-[#e6c86e]/65 tracking-wider font-mono-num">← ปัดซ้ายเพื่อเปิดหน้า</div>
+            <div class="text-[11px] text-[#e6c86e]/85 tracking-wider font-mono-num">← ปัดซ้ายเพื่อเปิดหน้า</div>
           </div>
         </div>
       </section>
 
-      <!-- หน้า 2: อัปสลิป & คิวตรวจทาน -->
+      <!-- หน้า 2: อัปสลิป + ตั้งโควตาค่าใช้จ่าย + คิวตรวจทาน -->
       <section class="ebook-page" data-page="1">
         <div class="max-w-xl mx-auto space-y-4">
           <header class="flex items-center justify-between">
             <div>
               <div class="text-[11px] tracking-widest text-[#e6c86e]/70 font-mono-num">PAGE 2 / 3</div>
-              <h2 class="font-title text-xl font-bold text-[#e6c86e]">แท่นจารึกสลิป</h2>
+              <h2 class="font-title text-xl font-bold text-[#e6c86e]">แท่นจารึกสลิป &amp; โควตา</h2>
             </div>
             <span id="ocrStatusBadge" class="text-xs px-2.5 py-1 rounded-full border border-[#d4af37]/40 text-[#c7b98c]">พร้อมสแกน</span>
           </header>
@@ -178,41 +112,56 @@
           <div id="slipDropZone" class="sigil-zone grimoire-panel p-5 text-center cursor-pointer no-swipe relative overflow-hidden">
             <input id="slipInput" type="file" accept="image/*" multiple class="hidden" />
             <div class="flex justify-center">
-              <svg id="grimoireSigilSvg" class="w-64 h-64" viewBox="0 0 320 320" aria-label="SUN OF CURRENCY Sigil">
+              <svg id="grimoireSigilSvg" class="w-60 h-60" viewBox="0 0 320 320" aria-label="SUN OF CURRENCY Sigil">
                 <defs>
                   <radialGradient id="sigilGlow" cx="50%" cy="50%" r="50%">
                     <stop offset="0%" stop-color="#e6c86e" stop-opacity="0.22" />
                     <stop offset="65%" stop-color="#d4af37" stop-opacity="0.06" />
                     <stop offset="100%" stop-color="#071913" stop-opacity="0" />
                   </radialGradient>
-                  <path id="innerRunePath" d="M 160,82 A 78,78 0 1,1 159.9,82" />
-                  <path id="outerRunePath" d="M 160,24 A 136,136 0 1,1 159.9,24" />
                 </defs>
                 <circle cx="160" cy="160" r="150" fill="url(#sigilGlow)" />
                 <circle cx="160" cy="160" r="144" fill="none" stroke="#d4af37" stroke-width="1.3" stroke-opacity="0.65" />
                 <circle cx="160" cy="160" r="126" fill="none" stroke="#d4af37" stroke-width="1" stroke-opacity="0.45" />
                 <circle cx="160" cy="160" r="92" fill="none" stroke="#e6c86e" stroke-width="1.2" stroke-opacity="0.6" />
                 <circle cx="160" cy="160" r="68" fill="none" stroke="#d4af37" stroke-width="1" stroke-dasharray="4 4" stroke-opacity="0.55" />
-
-                <!-- วงแหวนนอก: OUR TIME IS NOT EQUAL USE MONEY TO BUY OTHERS TIME -->
                 <g class="sigil-ring-outer" id="outerSigilRunes"></g>
-
-                <!-- วงแหวนใน: SUN OF CURRENCY -->
                 <g class="sigil-ring-inner" id="innerSigilRunes"></g>
-
-                <!-- ดาวเพนตาแกรมทองตรงกลาง -->
                 <polygon points="160,104 196,214 102,146 218,146 124,214" fill="none" stroke="#e6c86e" stroke-width="1.4" stroke-opacity="0.85" />
                 <circle cx="160" cy="160" r="24" fill="#071913" stroke="#d4af37" stroke-width="1.6" />
                 <path d="M160 147 L160 173 M151 156 L160 147 L169 156" stroke="#e6c86e" stroke-width="2" fill="none" stroke-linecap="round" />
               </svg>
             </div>
-            <div class="mt-2 font-title text-sm text-[#e6c86e]">แตะหรือลากสลิปลงบนวงเวท</div>
-            <div class="text-[11px] text-[#c7b98c] mt-0.5 font-mono-num">SUN OF CURRENCY · HYBRID QR + OCR</div>
+            <div class="mt-2 font-title text-sm text-[#e6c86e]">แตะหรือลากสลิปหลายใบลงบนวงเวท</div>
+            <div class="text-[11px] text-[#c7b98c] mt-0.5 font-mono-num">SUN OF CURRENCY · แยกวัน/เวลา/ยอดต่อใบ</div>
+          </div>
+
+          <!-- กำหนดโควตาค่าใช้จ่ายรายวัน / รายเดือน / รายปี -->
+          <div class="grimoire-panel p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-[#e6c86e]">กำหนดโควตาค่าใช้จ่าย (บาท)</h3>
+              <span id="quotaSaveStatus" class="text-[11px] text-[#c7b98c]"></span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs no-swipe">
+              <label class="space-y-1">
+                <span class="text-[#c7b98c]">รายวัน</span>
+                <input id="quotaDailyInput" type="number" min="1" step="1" class="w-full bg-[#071913] border border-[#d4af37]/40 rounded-lg px-2.5 py-2 font-mono-num" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-[#c7b98c]">รายเดือน</span>
+                <input id="quotaMonthlyInput" type="number" min="1" step="1" class="w-full bg-[#071913] border border-[#d4af37]/40 rounded-lg px-2.5 py-2 font-mono-num" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-[#c7b98c]">รายปี</span>
+                <input id="quotaYearlyInput" type="number" min="1" step="1" class="w-full bg-[#071913] border border-[#d4af37]/40 rounded-lg px-2.5 py-2 font-mono-num" />
+              </label>
+            </div>
+            <button id="saveQuotaBtn" class="gold-btn w-full py-2 text-xs font-semibold no-swipe">บันทึกโควตา</button>
           </div>
 
           <div class="grimoire-panel p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-semibold text-[#e6c86e]">คิวตรวจทานสลิป</h3>
+              <h3 class="text-sm font-semibold text-[#e6c86e]">คิวตรวจทานสลิป (ตรวจวัน/เวลา/ยอดก่อนบันทึก)</h3>
               <button id="clearQueueBtn" class="text-xs text-[#c7b98c] underline no-swipe">ล้างคิว</button>
             </div>
             <div id="pendingList" class="space-y-2.5 text-xs"></div>
@@ -236,13 +185,14 @@
             </div>
           </header>
 
-          <div class="grimoire-panel p-4 space-y-2.5">
-            <label class="block text-xs text-[#c7b98c]">Google Apps Script Web App URL / Sheet ID</label>
+          <div class="grimoire-panel p-4 space-y-2">
+            <label class="block text-xs text-[#c7b98c]">Google Apps Script Web App URL (ลงท้าย /exec)</label>
             <div class="flex gap-2 no-swipe">
               <input id="sheetUrlInput" type="text" placeholder="https://script.google.com/macros/s/.../exec"
                 class="flex-1 bg-[#071913] border border-[#d4af37]/40 rounded-lg px-3 py-2 text-xs text-[#f3ead0]" />
               <button id="saveSheetBtn" class="gold-btn px-3 py-2 text-xs shrink-0">บันทึกชีต</button>
             </div>
+            <div class="text-[11px] text-[#c7b98c]/75">ลิงก์ชีต `/spreadsheets/d/...` รับข้อมูลตรงไม่ได้ ต้องใช้ URL ของ Apps Script Web App</div>
           </div>
 
           <div class="grimoire-panel p-4 space-y-3">
@@ -275,7 +225,6 @@
     </div>
   </div>
 
-  <!-- แถบนำทางด้านล่าง -->
   <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#071913]/95 border border-[#d4af37]/50 shadow-xl no-swipe">
     <button data-goto="0" class="page-dot px-3 py-1 rounded-full text-xs font-mono-num bg-[#d4af37] text-[#071913] font-bold">1</button>
     <button data-goto="1" class="page-dot px-3 py-1 rounded-full text-xs font-mono-num text-[#e6c86e]">2</button>
@@ -285,14 +234,27 @@
   <script>
     const STORAGE_KEY = "sun_of_currency_records_v1";
     const SHEET_KEY = "sun_of_currency_sheet_url_v1";
-    const QUOTA = { daily: 500, monthly: 15000, yearly: 180000 };
+    const QUOTA_KEY = "sun_of_currency_quota_v1";
+    const DEFAULT_QUOTA = { daily: 500, monthly: 15000, yearly: 180000 };
+    const THAI_MONTHS = {
+      "ม.ค.": "01", "ก.พ.": "02", "มี.ค.": "03", "เม.ย.": "04",
+      "พ.ค.": "05", "มิ.ย.": "06", "ก.ค.": "07", "ส.ค.": "08",
+      "ก.ย.": "09", "ต.ค.": "10", "พ.ย.": "11", "ธ.ค.": "12"
+    };
 
     let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let quota = { ...DEFAULT_QUOTA, ...(JSON.parse(localStorage.getItem(QUOTA_KEY) || "{}")) };
     let pendingQueue = [];
     let currentPage = 0;
     let deferredInstallPrompt = null;
 
-    // สร้างอักขระรอบวงแหวน SVG (โทนทองแชมเปญหม่น #c7b98c)
+    function getLocalDateStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
     function renderSigilRing(groupId, text, radius, fontSize) {
       const g = document.getElementById(groupId);
       if (!g) return;
@@ -300,8 +262,7 @@
       const cx = 160, cy = 160;
       g.innerHTML = chars.map((ch, i) => {
         const angle = (i / chars.length) * Math.PI * 2 - Math.PI / 2;
-        const x = cx + radius * Math.cos(angle);
-        const y = cy + radius * Math.sin(angle);
+        const x = cx + radius * Math.cos(angle), y = cy + radius * Math.sin(angle);
         const rot = (angle * 180) / Math.PI + 90;
         const seed = ch.charCodeAt(0) + i * 7;
         const d = ch === "·"
@@ -313,7 +274,28 @@
     renderSigilRing("innerSigilRunes", "SUN OF CURRENCY", 80, 11);
     renderSigilRing("outerSigilRunes", "OUR TIME IS NOT EQUAL USE MONEY TO BUY OTHERS TIME", 135, 12);
 
-    // การเปลี่ยนหน้า + แก้ทัชปัดหน้า 2 <-> 3 บนมือถือ
+    // โควตา UI (หน้า 2)
+    const quotaDailyInput = document.getElementById("quotaDailyInput");
+    const quotaMonthlyInput = document.getElementById("quotaMonthlyInput");
+    const quotaYearlyInput = document.getElementById("quotaYearlyInput");
+    function syncQuotaInputs() {
+      quotaDailyInput.value = quota.daily;
+      quotaMonthlyInput.value = quota.monthly;
+      quotaYearlyInput.value = quota.yearly;
+    }
+    document.getElementById("saveQuotaBtn").addEventListener("click", () => {
+      quota = {
+        daily: Math.max(1, Number(quotaDailyInput.value) || DEFAULT_QUOTA.daily),
+        monthly: Math.max(1, Number(quotaMonthlyInput.value) || DEFAULT_QUOTA.monthly),
+        yearly: Math.max(1, Number(quotaYearlyInput.value) || DEFAULT_QUOTA.yearly)
+      };
+      localStorage.setItem(QUOTA_KEY, JSON.stringify(quota));
+      syncQuotaInputs();
+      renderStatsAndHistory();
+      document.getElementById("quotaSaveStatus").textContent = "บันทึกโควตาแล้ว";
+    });
+
+    // การเปลี่ยนหน้า + ทัชปัดหน้า 2 <-> 3 บนมือถือ
     const track = document.getElementById("ebookTrack");
     function goToPage(index) {
       currentPage = Math.max(0, Math.min(2, index));
@@ -324,128 +306,112 @@
           : "page-dot px-3 py-1 rounded-full text-xs font-mono-num text-[#e6c86e]";
       });
     }
-    document.querySelectorAll(".page-dot").forEach((btn) => {
-      btn.addEventListener("click", () => goToPage(Number(btn.dataset.goto)));
-    });
+    document.querySelectorAll(".page-dot").forEach((btn) => btn.addEventListener("click", () => goToPage(Number(btn.dataset.goto))));
 
     let touchStartX = 0, touchStartY = 0, touchTracking = false, horizontalLock = false;
-    document.getElementById("ebookViewport").addEventListener("touchstart", (e) => {
-      if (e.touches.length !== 1) return;
-      if (e.target.closest(".no-swipe, input, select, textarea, button")) return;
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-      touchTracking = true;
-      horizontalLock = false;
+    const viewport = document.getElementById("ebookViewport");
+    viewport.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1 || e.target.closest(".no-swipe, input, select, textarea, button")) return;
+      touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY;
+      touchTracking = true; horizontalLock = false;
     }, { passive: true });
-
-    document.getElementById("ebookViewport").addEventListener("touchmove", (e) => {
+    viewport.addEventListener("touchmove", (e) => {
       if (!touchTracking || e.touches.length !== 1) return;
-      const dx = e.touches[0].clientX - touchStartX;
-      const dy = e.touches[0].clientY - touchStartY;
+      const dx = e.touches[0].clientX - touchStartX, dy = e.touches[0].clientY - touchStartY;
       if (!horizontalLock) {
-        if (Math.abs(dx) > Math.abs(dy) + 12 && Math.abs(dx) > 10) {
-          horizontalLock = true;
-        } else if (Math.abs(dy) > Math.abs(dx) + 12) {
-          touchTracking = false;
-          return;
-        }
+        if (Math.abs(dx) > Math.abs(dy) + 12 && Math.abs(dx) > 10) horizontalLock = true;
+        else if (Math.abs(dy) > Math.abs(dx) + 12) { touchTracking = false; return; }
       }
       if (horizontalLock) {
         e.preventDefault();
-        const baseOffset = -currentPage * window.innerWidth;
         track.style.transition = "none";
-        track.style.transform = `translate3d(${baseOffset + dx}px, 0, 0)`;
+        track.style.transform = `translate3d(${-currentPage * window.innerWidth + dx}px, 0, 0)`;
       }
     }, { passive: false });
-
     const finishTouch = (e) => {
       if (!touchTracking) return;
       touchTracking = false;
       track.style.transition = "transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)";
-      if (!horizontalLock) {
-        goToPage(currentPage);
-        return;
-      }
-      const endX = e.changedTouches?.[0]?.clientX ?? touchStartX;
-      const dx = endX - touchStartX;
+      if (!horizontalLock) return goToPage(currentPage);
+      const dx = (e.changedTouches?.[0]?.clientX ?? touchStartX) - touchStartX;
       if (dx < -65 && currentPage < 2) goToPage(currentPage + 1);
       else if (dx > 65 && currentPage > 0) goToPage(currentPage - 1);
       else goToPage(currentPage);
       horizontalLock = false;
     };
-    document.getElementById("ebookViewport").addEventListener("touchend", finishTouch, { passive: true });
-    document.getElementById("ebookViewport").addEventListener("touchcancel", finishTouch, { passive: true });
+    viewport.addEventListener("touchend", finishTouch, { passive: true });
+    viewport.addEventListener("touchcancel", finishTouch, { passive: true });
 
-    // แปลง พ.ศ. -> ค.ศ. และทำความสะอาดข้อความ
+    // Hybrid QR + OCR (ย่อภาพก่อนสแกน + แยกวัน/เวลา/ยอดต่อใบ)
     function normalizeDateBEtoCE(raw) {
+      const thaiMatch = raw.match(/(\d{1,2})\s*(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s*(\d{2,4})/);
+      if (thaiMatch) {
+        const d = thaiMatch[1].padStart(2, "0");
+        const mo = THAI_MONTHS[thaiMatch[2]] || "01";
+        let y = Number(thaiMatch[3]);
+        if (y > 2400) y -= 543;
+        else if (y < 100) y += (y >= 60 ? 1957 : 2000);
+        return `${y}-${mo}-${d}`;
+      }
+      const isoMatch = raw.match(/\b(20\d{2}|25\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/);
+      if (isoMatch) {
+        let y = Number(isoMatch[1]);
+        if (y > 2400) y -= 543;
+        return `${y}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
+      }
       const m = raw.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
-      if (!m) return new Date().toISOString().slice(0, 10);
+      if (!m) return getLocalDateStr();
       let d = m[1].padStart(2, "0"), mo = m[2].padStart(2, "0"), y = Number(m[3]);
       if (y > 2400) y -= 543;
-      if (y < 100) y += 2000;
+      else if (y < 100) y += (y >= 60 ? 1957 : 2000);
       return `${y}-${mo}-${d}`;
     }
 
     function extractAmount(text) {
       const cleaned = text.replace(/[Oo]/g, "0").replace(/[Il|]/g, "1");
       const matches = [...cleaned.matchAll(/(?:THB|฿|บาท)?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{2})|[0-9]+\.[0-9]{2})/gi)];
-      const nums = matches
-        .map((x) => Number(x[1].replace(/,/g, "")))
-        .filter((n) => Number.isFinite(n) && n > 0 && n < 10000000);
+      const nums = matches.map((x) => Number(x[1].replace(/,/g, ""))).filter((n) => Number.isFinite(n) && n > 0 && n < 10000000);
       return nums.length ? Math.max(...nums) : 0;
     }
 
     async function readSlipHybrid(file) {
       const bitmap = await createImageBitmap(file);
+      const maxW = 1400;
+      const scale = bitmap.width > maxW ? maxW / bitmap.width : 1;
       const canvas = document.createElement("canvas");
-      canvas.width = bitmap.width;
-      canvas.height = bitmap.height;
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
       const ctx = canvas.getContext("2d");
-      ctx.drawImage(bitmap, 0, 0);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
 
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const qr = jsQR(imgData.data, canvas.width, canvas.height);
-      let qrText = qr?.data || "";
-
+      const qr = jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
       const cropOCR = async (yRatio, hRatio) => {
         const c = document.createElement("canvas");
         c.width = canvas.width;
-        c.height = Math.round(canvas.height * hRatio);
+        c.height = Math.max(1, Math.round(canvas.height * hRatio));
         c.getContext("2d").drawImage(canvas, 0, Math.round(canvas.height * yRatio), canvas.width, c.height, 0, 0, c.width, c.height);
-        const res = await Tesseract.recognize(c, "tha+eng");
-        return res.data.text || "";
+        return (await Tesseract.recognize(c, "tha+eng")).data.text || "";
       };
-
-      const topText = await cropOCR(0, 0.35);
-      const bottomText = await cropOCR(0.55, 0.45);
-      const combined = `${qrText}\n${topText}\n${bottomText}`;
-
+      const combined = `${qr?.data || ""}\n${await cropOCR(0, 0.38)}\n${await cropOCR(0.45, 0.55)}`;
       const refMatch = combined.match(/(?:ref|เลขที่รายการ|อ้างอิง)[:\s#]*([A-Za-z0-9]{8,28})/i);
       const timeMatch = combined.match(/\b([01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?\b/);
-      const direction = /รับเงิน|โอนเข้า|เงินเข้า|received|deposit/i.test(combined) ? "income_wallet" : "expense";
-
+      const timeStr = timeMatch ? timeMatch[0].padStart(5, "0") : "";
       return {
         id: crypto.randomUUID(),
+        fileName: file.name,
         refId: refMatch ? refMatch[1].toUpperCase() : "",
         date: normalizeDateBEtoCE(combined),
-        timeStr: timeMatch ? timeMatch[0] : "",
+        timeStr,
         amount: extractAmount(combined),
-        direction,
-        rawSnippet: combined.trim().slice(0, 140)
+        direction: /รับเงิน|โอนเข้า|เงินเข้า|received|deposit/i.test(combined) ? "income_wallet" : "expense"
       };
     }
 
     const slipDropZone = document.getElementById("slipDropZone");
     const slipInput = document.getElementById("slipInput");
     slipDropZone.addEventListener("click", () => slipInput.click());
-    ["dragenter", "dragover"].forEach((ev) => slipDropZone.addEventListener(ev, (e) => {
-      e.preventDefault();
-      slipDropZone.classList.add("is-active");
-    }));
-    ["dragleave", "drop"].forEach((ev) => slipDropZone.addEventListener(ev, (e) => {
-      e.preventDefault();
-      slipDropZone.classList.remove("is-active");
-    }));
+    ["dragenter", "dragover"].forEach((ev) => slipDropZone.addEventListener(ev, (e) => { e.preventDefault(); slipDropZone.classList.add("is-active"); }));
+    ["dragleave", "drop"].forEach((ev) => slipDropZone.addEventListener(ev, (e) => { e.preventDefault(); slipDropZone.classList.remove("is-active"); }));
     slipDropZone.addEventListener("drop", (e) => handleFiles(e.dataTransfer.files));
     slipInput.addEventListener("change", (e) => handleFiles(e.target.files));
 
@@ -454,11 +420,10 @@
       if (!files.length) return;
       const badge = document.getElementById("ocrStatusBadge");
       slipDropZone.classList.add("sigil-scan", "is-active");
-      badge.textContent = `กำลังอ่าน ${files.length} สลิป...`;
-      for (const file of files) {
+      for (let i = 0; i < files.length; i++) {
+        badge.textContent = `กำลังอ่าน ${i + 1}/${files.length}...`;
         try {
-          const parsed = await readSlipHybrid(file);
-          pendingQueue.push(parsed);
+          pendingQueue.push(await readSlipHybrid(files[i]));
           renderQueue();
         } catch (err) {
           console.error(err);
@@ -469,27 +434,24 @@
       slipInput.value = "";
     }
 
-    function makeDupKey(item) {
-      return `${item.date}|${item.timeStr || ""}|${Number(item.amount || 0).toFixed(2)}`;
-    }
-
+    function makeDupKey(item) { return `${item.date}|${item.timeStr || ""}|${Number(item.amount || 0).toFixed(2)}`; }
     function isDuplicate(item) {
-      return records.some((r) =>
-        (item.refId && r.refId && r.refId === item.refId) || makeDupKey(r) === makeDupKey(item)
-      );
+      return records.some((r) => (item.refId && r.refId && r.refId === item.refId) || makeDupKey(r) === makeDupKey(item));
     }
 
     function renderQueue() {
       const el = document.getElementById("pendingList");
-      if (!pendingQueue.length) {
-        el.innerHTML = `<div class="text-[#c7b98c]/70">ยังไม่มีสลิปในคิว</div>`;
-        return;
-      }
+      if (!pendingQueue.length) { el.innerHTML = `<div class="text-[#c7b98c]/70">ยังไม่มีสลิปในคิว</div>`; return; }
       el.innerHTML = pendingQueue.map((item, idx) => `
         <div class="p-3 rounded-lg bg-[#071913] border border-[#d4af37]/30 space-y-2 no-swipe">
-          <div class="flex justify-between font-mono-num">
-            <span>${item.date} ${item.timeStr || ""}</span>
-            <span class="text-[#e6c86e] font-bold">฿${Number(item.amount || 0).toFixed(2)}</span>
+          <div class="flex items-center justify-between text-[11px] text-[#c7b98c]">
+            <span class="truncate max-w-[65%]">${item.fileName || `สลิป #${idx + 1}`}</span>
+            <span class="font-mono-num">${item.refId || "ไม่มี Ref"}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 font-mono-num">
+            <input type="date" data-field="date" data-idx="${idx}" value="${item.date}" class="bg-[#0c231b] border border-[#d4af37]/40 rounded px-2 py-1 text-[11px]" />
+            <input type="text" data-field="timeStr" data-idx="${idx}" value="${item.timeStr || ""}" placeholder="HH:MM" class="bg-[#0c231b] border border-[#d4af37]/40 rounded px-2 py-1 text-[11px]" />
+            <input type="number" step="0.01" data-field="amount" data-idx="${idx}" value="${Number(item.amount || 0)}" class="bg-[#0c231b] border border-[#d4af37]/40 rounded px-2 py-1 text-[11px] text-[#e6c86e] font-bold" />
           </div>
           <div class="flex gap-2">
             <select data-idx="${idx}" class="dir-select bg-[#0c231b] border border-[#d4af37]/40 rounded px-2 py-1 text-xs">
@@ -502,70 +464,47 @@
         </div>
       `).join("");
 
-      el.querySelectorAll(".dir-select").forEach((sel) => {
-        sel.addEventListener("change", (e) => {
-          pendingQueue[Number(e.target.dataset.idx)].direction = e.target.value;
+      el.querySelectorAll("[data-field]").forEach((inp) => {
+        inp.addEventListener("change", (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const field = e.target.dataset.field;
+          pendingQueue[idx][field] = field === "amount" ? Number(e.target.value) || 0 : e.target.value.trim();
         });
       });
-      el.querySelectorAll("[data-confirm]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const item = pendingQueue[Number(btn.dataset.confirm)];
-          if (isDuplicate(item)) {
-            alert("ตรวจพบรายการซ้ำ (refId หรือ วัน+เวลา+ยอดเงินตรงกัน)");
-            return;
-          }
-          records.unshift(item);
-          saveRecords();
-          pendingQueue.splice(Number(btn.dataset.confirm), 1);
-          renderQueue();
-          renderStatsAndHistory();
-        });
-      });
-      el.querySelectorAll("[data-skip]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          pendingQueue.splice(Number(btn.dataset.skip), 1);
-          renderQueue();
-        });
-      });
-    }
-
-    function saveRecords() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      el.querySelectorAll(".dir-select").forEach((sel) => sel.addEventListener("change", (e) => { pendingQueue[Number(e.target.dataset.idx)].direction = e.target.value; }));
+      el.querySelectorAll("[data-confirm]").forEach((btn) => btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.confirm);
+        const item = pendingQueue[idx];
+        if (isDuplicate(item)) return alert("ตรวจพบรายการซ้ำ (refId หรือ วัน+เวลา+ยอดเงินตรงกัน)");
+        records.unshift(item);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        pendingQueue.splice(idx, 1);
+        renderQueue(); renderStatsAndHistory();
+      }));
+      el.querySelectorAll("[data-skip]").forEach((btn) => btn.addEventListener("click", () => { pendingQueue.splice(Number(btn.dataset.skip), 1); renderQueue(); }));
     }
 
     function renderStatsAndHistory() {
-      const now = new Date();
-      const todayStr = now.toISOString().slice(0, 10);
-      const monthStr = todayStr.slice(0, 7);
-      const yearStr = todayStr.slice(0, 4);
-
-      const sumExpense = (pred) => records
-        .filter((r) => r.direction !== "income_wallet" && pred(r.date || ""))
-        .reduce((acc, r) => acc + Number(r.amount || 0), 0);
-
+      const todayStr = getLocalDateStr();
+      const sumExpense = (pred) => records.filter((r) => r.direction !== "income_wallet" && pred(r.date || "")).reduce((a, r) => a + Number(r.amount || 0), 0);
       const dSum = sumExpense((d) => d === todayStr);
-      const mSum = sumExpense((d) => d.startsWith(monthStr));
-      const ySum = sumExpense((d) => d.startsWith(yearStr));
-
+      const mSum = sumExpense((d) => d.startsWith(todayStr.slice(0, 7)));
+      const ySum = sumExpense((d) => d.startsWith(todayStr.slice(0, 4)));
       document.getElementById("todayExpenseText").textContent = `฿${dSum.toFixed(2)}`;
-      const setBar = (txtId, barId, val, max) => {
-        const pct = Math.min(100, (val / max) * 100);
-        document.getElementById(txtId).textContent = `฿${val.toLocaleString()} / ฿${max.toLocaleString()}`;
-        document.getElementById(barId).style.width = `${pct}%`;
+      const setBar = (tId, bId, val, max) => {
+        document.getElementById(tId).textContent = `฿${val.toLocaleString()} / ฿${max.toLocaleString()}`;
+        document.getElementById(bId).style.width = `${Math.min(100, (val / max) * 100)}%`;
       };
-      setBar("quotaDailyText", "quotaDailyBar", dSum, QUOTA.daily);
-      setBar("quotaMonthlyText", "quotaMonthlyBar", mSum, QUOTA.monthly);
-      setBar("quotaYearlyText", "quotaYearlyBar", ySum, QUOTA.yearly);
+      setBar("quotaDailyText", "quotaDailyBar", dSum, quota.daily);
+      setBar("quotaMonthlyText", "quotaMonthlyBar", mSum, quota.monthly);
+      setBar("quotaYearlyText", "quotaYearlyBar", ySum, quota.yearly);
 
       const hist = document.getElementById("historyList");
-      if (!records.length) {
-        hist.innerHTML = `<div class="text-[#c7b98c]/70">ยังไม่มีรายการ</div>`;
-        return;
-      }
+      if (!records.length) { hist.innerHTML = `<div class="text-[#c7b98c]/70">ยังไม่มีรายการ</div>`; return; }
       hist.innerHTML = records.map((r) => `
         <div class="flex items-center justify-between p-2.5 rounded-lg bg-[#071913] border border-[#d4af37]/25 font-mono-num">
           <div>
-            <div class="text-[#f3ead0]">${r.date} ${r.timeStr || ""} · <span class="text-[#c7b98c]">${r.direction === "income_wallet" ? "รายรับ" : "รายจ่าย"}</span></div>
+            <div>${r.date} ${r.timeStr || ""} · <span class="text-[#c7b98c]">${r.direction === "income_wallet" ? "รายรับ" : "รายจ่าย"}</span></div>
             <div class="text-[11px] text-[#c7b98c]/70">${r.refId || "ไม่มี Ref"}</div>
           </div>
           <div class="flex items-center gap-2">
@@ -574,52 +513,47 @@
           </div>
         </div>
       `).join("");
-
-      hist.querySelectorAll("[data-del]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const targetId = btn.dataset.del;
-          const target = records.find((x) => x.id === targetId);
-          records = records.filter((x) => x.id !== targetId);
-          saveRecords();
-          renderStatsAndHistory();
-          const url = localStorage.getItem(SHEET_KEY) || "";
-          if (url.startsWith("http") && target) {
-            fetch(url, {
-              method: "POST",
-              mode: "no-cors",
-              body: JSON.stringify({ action: "delete", id: target.id, refId: target.refId || "", dupKey: makeDupKey(target) })
-            }).catch(() => {});
-          }
-        });
-      });
+      hist.querySelectorAll("[data-del]").forEach((btn) => btn.addEventListener("click", () => {
+        const target = records.find((x) => x.id === btn.dataset.del);
+        records = records.filter((x) => x.id !== btn.dataset.del);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        renderStatsAndHistory();
+        const url = (localStorage.getItem(SHEET_KEY) || "").trim();
+        if (/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url) && target) {
+          fetch(url, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "delete", id: target.id, refId: target.refId || "", dupKey: makeDupKey(target) }) }).catch(() => {});
+        }
+      }));
     }
 
-    // ตั้งค่าชีตและซิงก์
+    // ตั้งค่าชีตและซิงก์ (ตรวจรูปแบบ Apps Script /exec)
     const sheetUrlInput = document.getElementById("sheetUrlInput");
+    const sheetStatusText = document.getElementById("sheetStatusText");
     sheetUrlInput.value = localStorage.getItem(SHEET_KEY) || "";
+    function updateSheetBadge(url) {
+      if (!url) sheetStatusText.textContent = "Sheets: ยังไม่ได้เชื่อมต่อ";
+      else if (/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url)) sheetStatusText.textContent = "Sheets: พร้อมซิงก์ (Apps Script)";
+      else sheetStatusText.textContent = "Sheets: รูปแบบลิงก์ไม่ใช่วิธีรับ POST (ต้องเป็น .../exec)";
+    }
+    updateSheetBadge(sheetUrlInput.value.trim());
+
     document.getElementById("saveSheetBtn").addEventListener("click", () => {
       const val = sheetUrlInput.value.trim();
       localStorage.setItem(SHEET_KEY, val);
-      document.getElementById("sheetStatusText").textContent = val ? "Sheets: บันทึกปลายทางแล้ว" : "Sheets: ยังไม่ได้เชื่อมต่อ";
+      updateSheetBadge(val);
     });
 
     document.getElementById("syncBtn").addEventListener("click", async () => {
-      const url = localStorage.getItem(SHEET_KEY) || "";
-      const statusEl = document.getElementById("sheetStatusText");
-      if (!url.startsWith("http")) {
-        statusEl.textContent = "Sheets: กรุณาใส่ Web App URL ก่อน";
+      const url = (localStorage.getItem(SHEET_KEY) || "").trim();
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url)) {
+        sheetStatusText.textContent = "Sheets: ส่งไม่ได้ — กรุณาใส่ Web App URL ที่ลงท้าย /exec";
         return;
       }
-      statusEl.textContent = "Sheets: กำลังซิงก์...";
+      sheetStatusText.textContent = "Sheets: กำลังซิงก์...";
       try {
-        await fetch(url, {
-          method: "POST",
-          mode: "no-cors",
-          body: JSON.stringify({ action: "sync", records })
-        });
-        statusEl.textContent = `Sheets: ซิงก์ล่าสุด ${new Date().toLocaleTimeString("th-TH")}`;
+        await fetch(url, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "sync", records }) });
+        sheetStatusText.textContent = `Sheets: ส่งคำสั่งซิงก์แล้ว ${new Date().toLocaleTimeString("th-TH")}`;
       } catch {
-        statusEl.textContent = "Sheets: ซิงก์ไม่สำเร็จ";
+        sheetStatusText.textContent = "Sheets: ซิงก์ไม่สำเร็จ";
       }
     });
 
@@ -627,59 +561,40 @@
       const rows = [["id", "date", "time", "amount", "direction", "refId"]];
       records.forEach((r) => rows.push([r.id, r.date, r.timeStr || "", r.amount, r.direction, r.refId || ""]));
       const csv = rows.map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
       a.download = "sun-of-currency.csv";
       a.click();
     });
 
     document.getElementById("genIconBtn").addEventListener("click", () => {
-      const svg = document.getElementById("grimoireSigilSvg");
-      const xml = new XMLSerializer().serializeToString(svg);
+      const xml = new XMLSerializer().serializeToString(document.getElementById("grimoireSigilSvg"));
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement("canvas");
-        canvas.width = 512;
-        canvas.height = 512;
+        canvas.width = 512; canvas.height = 512;
         const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#071913";
-        ctx.fillRect(0, 0, 512, 512);
+        ctx.fillStyle = "#071913"; ctx.fillRect(0, 0, 512, 512);
         ctx.drawImage(img, 32, 32, 448, 448);
         const a = document.createElement("a");
-        a.href = canvas.toDataURL("image/png");
-        a.download = "icon-512.png";
-        a.click();
+        a.href = canvas.toDataURL("image/png"); a.download = "icon-512.png"; a.click();
       };
       img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(xml)));
     });
 
-    document.getElementById("clearQueueBtn").addEventListener("click", () => {
-      pendingQueue = [];
-      renderQueue();
-    });
+    document.getElementById("clearQueueBtn").addEventListener("click", () => { pendingQueue = []; renderQueue(); });
 
-    // PWA Install
     const installBtn = document.getElementById("installPwaBtn");
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      installBtn.classList.remove("hidden");
-    });
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; installBtn.classList.remove("hidden"); });
     installBtn.addEventListener("click", async () => {
       if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      installBtn.classList.add("hidden");
+      deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null; installBtn.classList.add("hidden");
     });
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 
+    syncQuotaInputs();
     renderQueue();
     renderStatsAndHistory();
   </script>
